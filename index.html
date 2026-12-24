@@ -694,17 +694,26 @@ function readExtraList(){
     stt: el.dataset.stt || ""
   })).filter(x => x.nm || x.res);
 }
+function extraSlotKey(){
+  const dt = ($("date") && $("date").value) || "default";
+  const ca = ($("ca") && $("ca").value) || "1";
+  return dt + "_ca_" + ca;
+}
 function saveExtraDefaultsToFirebase(reason){
   const ca = $("ca").value;
+  const dt = $("date").value;
+  const slotKey = extraSlotKey();
   const items = readExtraList();
   const nowTs = Date.now();
   lastExtraDefaultTs[ca] = nowTs;
-  const payload = { ca, items, updatedAt: nowTs };
+  const payload = { date: dt, ca, items, updatedAt: nowTs };
   ls.s("extra_defaults_" + ca, items);
+  ls.s("extra_slot_" + slotKey, items);
   lastRoomPayloadSig = "";
   return Promise.all([
     extraDefaultsRef.child("ca_" + ca).set(payload),
-    roomRef.child("extraState").set(items)
+    extraDefaultsRef.child("slots/" + slotKey).set(payload),
+    roomRef.update({ extraState: items, extraDate: dt, extraCa: ca, extraUpdatedAt: nowTs })
   ]).then(() => {
     flash(reason || "Đã lưu việc phát sinh (đồng bộ mọi máy)");
     pushSync();
@@ -913,7 +922,7 @@ $("aicheck").onclick=async()=>{if(!SAMPLE)return;
   $("aiout").textContent=r.text;$("aimsg").textContent=""}catch(e){aiErr(e)}$("aicheck").disabled=false};
 function flash(t){$("msg").textContent=t;const mb=document.querySelector(".mbar .b1");if(mb){const o=mb.textContent;mb.textContent="✓ "+t;setTimeout(()=>mb.textContent=o,2000)}setTimeout(()=>$("msg").textContent="",2500)}
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("out").textContent);flash("Đã sao chép O&M")}catch(e){const r=document.createRange();r.selectNode($("out"));getSelection().removeAllRanges();getSelection().addRange(r);flash("Hãy nhấn Sao chép")}};
-$("addx").onclick=addExtra;$("date").onchange=render;$("ca").onchange=render;$("staff").oninput=gen;
+$("addx").onclick=addExtra;$("date").onchange=()=>{render();applyRemoteExtraIfNeeded();};$("ca").onchange=()=>{render();applyRemoteExtraIfNeeded();};$("staff").oninput=gen;
 twice("reset",()=>"Bấm lại để xóa TẤT CẢ kế hoạch",()=>{lib={};noB=true;ls.s("plans",null);ls.s("noB",true);render();pushSync()});
 
 let deferredPrompt = null;
@@ -1183,21 +1192,25 @@ function pushSync() {
 }
 
 let lastExtraDefaultTs = { "1": 0, "2": 0, "3": 0 };
-extraDefaultsRef.on("value", snap => {
-  const remote = snap.val();
-  if (!remote || typeof remote !== "object") return;
+let latestRemoteExtraSlots = {};
+let latestRemoteExtraByCa = {};
+function applyRemoteExtraIfNeeded(){
   const ca = $("ca").value;
-  const rec = remote["ca_" + ca];
-  if (!rec || !Array.isArray(rec.items)) return;
+  const slotKey = extraSlotKey();
+  const slotRec = latestRemoteExtraSlots && latestRemoteExtraSlots[slotKey];
+  const caRec = latestRemoteExtraByCa && latestRemoteExtraByCa["ca_" + ca];
+  const rec = (slotRec && Array.isArray(slotRec.items)) ? slotRec : ((caRec && Array.isArray(caRec.items)) ? caRec : null);
+  if (!rec) return;
   const ts = Number(rec.updatedAt || 0);
   ls.s("extra_defaults_" + ca, rec.items);
+  ls.s("extra_slot_" + slotKey, rec.items);
   const current = readExtraList();
   const nextSig = JSON.stringify(rec.items.map(x => ({ nm: (x.nm||"").trim(), res: x.res||"", stt: x.stt||"" })));
   const curSig = JSON.stringify(current.map(x => ({ nm: (x.nm||"").trim(), res: x.res||"", stt: x.stt||"" })));
   const active = document.activeElement;
   const isTypingExtra = active && $("extra") && $("extra").contains(active);
-  if (nextSig !== curSig && !isTypingExtra && (ts >= (lastExtraDefaultTs[ca] || 0) || !current.length)) {
-    lastExtraDefaultTs[ca] = ts;
+  if (nextSig !== curSig && !isTypingExtra) {
+    lastExtraDefaultTs[ca] = Math.max(lastExtraDefaultTs[ca] || 0, ts);
     isRemote = true;
     try {
       $("extra").innerHTML = "";
@@ -1213,6 +1226,13 @@ extraDefaultsRef.on("value", snap => {
       isRemote = false;
     }
   }
+}
+extraDefaultsRef.on("value", snap => {
+  const remote = snap.val();
+  if (!remote || typeof remote !== "object") return;
+  latestRemoteExtraSlots = (remote.slots && typeof remote.slots === "object") ? remote.slots : {};
+  latestRemoteExtraByCa = remote;
+  applyRemoteExtraIfNeeded();
 });
 
 taskDefaultsRef.on("value", snap => {
@@ -1310,12 +1330,18 @@ roomRef.on("value", snap => {
     });
   }
 
-  if (Array.isArray(d.extraState) && !$("extra").contains(document.activeElement)) {
+  const caCur = $("ca").value;
+  const roomExtraTs = Number(d.extraUpdatedAt || d.ts || 0);
+  const localExtraTs = Number(lastExtraDefaultTs[caCur] || 0);
+  const slotKeyNow = extraSlotKey();
+  const hasSlotOverride = !!(latestRemoteExtraSlots && latestRemoteExtraSlots[slotKeyNow]);
+  if (!$("extra").contains(document.activeElement) && !hasSlotOverride && roomExtraTs >= localExtraTs) {
+    const incomingExtra = Array.isArray(d.extraState) ? d.extraState : [];
     const curExtra = readExtraList();
-    const nextExtra = d.extraState.map(x => ({ nm: (x.nm||"").trim(), res: x.res||"", stt: x.stt||"" })).filter(x => x.nm || x.res);
+    const nextExtra = incomingExtra.map(x => ({ nm: (x.nm||"").trim(), res: x.res||"", stt: x.stt||"" })).filter(x => x.nm || x.res);
     if (JSON.stringify(curExtra) !== JSON.stringify(nextExtra)) {
       $("extra").innerHTML = "";
-      d.extraState.forEach(x => {
+      incomingExtra.forEach(x => {
         addExtra();
         const el = $("extra").lastChild;
         if (x.stt) el.dataset.stt = x.stt;
@@ -1371,6 +1397,52 @@ document.addEventListener("click", e => {
     setTimeout(pushSync, 100);
   }
 });
+
+if ($("btnSyncNow")) {
+  $("btnSyncNow").onclick = () => {
+    $("syncStatus").textContent = "🟡 Đang đồng bộ...";
+    Promise.all([
+      roomRef.once("value"),
+      extraDefaultsRef.once("value")
+    ]).then(([rSnap, eSnap]) => {
+      const ca = $("ca").value;
+      const eVal = eSnap.val();
+      const rVal = rSnap.val();
+      isRemote = true;
+      try {
+        const slotKey = extraSlotKey();
+        const slotItems = eVal && eVal.slots && eVal.slots[slotKey] && Array.isArray(eVal.slots[slotKey].items) ? eVal.slots[slotKey].items : null;
+        if (slotItems) {
+          const items = slotItems;
+          $("extra").innerHTML = "";
+          items.forEach(x => {
+            addExtra();
+            const el = $("extra").lastChild;
+            if (x.stt) el.dataset.stt = x.stt;
+            el.querySelector(".extra-inp").value = x.nm || "";
+            el.querySelector("textarea").value = x.res || "";
+          });
+        } else if (rVal && Array.isArray(rVal.extraState)) {
+          $("extra").innerHTML = "";
+          rVal.extraState.forEach(x => {
+            addExtra();
+            const el = $("extra").lastChild;
+            if (x.stt) el.dataset.stt = x.stt;
+            el.querySelector(".extra-inp").value = x.nm || "";
+            el.querySelector("textarea").value = x.res || "";
+          });
+        }
+        gen();
+        $("syncStatus").textContent = "🟢 Đã đồng bộ trực tuyến";
+        flash("Đã đồng bộ mới nhất từ Firebase");
+      } finally {
+        isRemote = false;
+      }
+    }).catch(() => {
+      $("syncStatus").textContent = "⚠️ Lỗi đồng bộ Firebase";
+    });
+  };
+}
 
 render();
 </script></main></body></html>
