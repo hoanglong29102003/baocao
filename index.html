@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+<meta name="theme-color" content="#1a6fd4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Báo cáo TN12">
+<title>Báo cáo ca O&amp;M – Thuận Nam 12</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#667085;--bd:#d9dde3;--ac:#1a6fd4;--top:#fff1c9;--tint:#eef5ff;--g:#16a34a;--rd:#d92d20;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--card:#1e2226;--tx:#e8eaed;--mu:#9aa3ad;--bd:#33393f;--ac:#5aa2f5;--top:#2b2410;--tint:#18283b}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:linear-gradient(180deg,var(--top) 0,var(--bg) 260px) no-repeat var(--bg);color:var(--tx);font:16px/1.5 "Times New Roman",Times,serif}
+main{max-width:960px;margin:0 auto;padding:12px}
+h1{background:linear-gradient(90deg,#f59e0b,#1a6fd4);color:#fff;padding:12px 14px;border-radius:12px;font-size:20px;margin:4px 0 10px;box-shadow:0 3px 10px rgba(26,111,212,.3);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+h1 span.title::before{content:"☀️ "}
+.hdr-right{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#syncStatus{font-size:13px;background:rgba(255,255,255,0.22);padding:3px 10px;border-radius:999px;font-weight:normal;white-space:nowrap}
+#btnApp{font-size:13px;background:#fff;color:#1a6fd4;border:0;border-radius:999px;padding:4px 12px;min-height:30px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.18);white-space:nowrap}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tab-btn{padding:8px 16px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-weight:700;font-size:15px}
+.tab-btn.active{background:var(--ac);color:#fff;border-color:var(--ac);box-shadow:0 2px 6px rgba(26,111,212,.25)}
+.card{background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--ac);box-shadow:0 1px 5px rgba(0,0,0,.08);border-radius:12px;padding:12px;margin-bottom:12px}
+.card:nth-of-type(1){--ac:#3b82f6}.card:nth-of-type(2){--ac:#8b5cf6}.card:nth-of-type(3){--ac:#16a34a}.card:nth-of-type(4){--ac:#d97706}.card:nth-of-type(5){--ac:#3b82f6}.card:nth-of-type(6){--ac:#0d9488}.card:nth-of-type(7){--ac:#ea580c}
+.card>b,.row>b{font-size:18px;color:var(--ac)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label{font-size:14px;color:var(--mu);display:inline-flex;align-items:center;gap:6px}
+input,select,textarea,button{font:inherit;font-size:16px;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px 10px;min-height:38px}
+input[type="checkbox"]{width:20px;height:20px;min-height:20px;margin:2px 0 0;flex-shrink:0;accent-color:var(--ac);cursor:pointer}
+input[type="file"]{max-width:100%;font-size:14px;padding:5px}
+textarea{width:100%;min-height:48px;resize:vertical;line-height:1.45}
+button{cursor:pointer;touch-action:manipulation;font-weight:500}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+button:hover{filter:brightness(.94)}
+button:active{transform:scale(.98)}
+.task{border-top:1px solid var(--bd);padding:10px 0}.task:first-child{border-top:0}
+.th{display:flex;gap:8px;align-items:flex-start;font-weight:600;margin-bottom:6px}
+.sm{font-size:13px;color:var(--mu)}.red{color:#d92d20}
+.no{display:inline-block;background:var(--ac);color:#fff;border-radius:999px;font-size:13px;padding:0 7px;line-height:1.6;text-align:center;min-width:1.8em;flex-shrink:0}.no:empty{display:none}
+.th>span{color:var(--ac);line-height:1.35}
+.chip{background:var(--tint);color:var(--ac);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:600}
+.sv,.rm{font-size:14px;padding:5px 12px;min-height:34px;margin-top:6px}
+.sv{background:rgba(22,163,74,.12);color:var(--g);border-color:rgba(22,163,74,.4)}
+.rm{background:rgba(217,45,32,.1);color:var(--rd);border-color:rgba(217,45,32,.4)}
+pre{white-space:pre-wrap;word-break:break-word;margin:8px 0 0;font:15px/1.5 "Times New Roman",Times,serif;background:var(--tint);border:1px dashed var(--ac);border-radius:8px;padding:10px}
+#copy,#copy2{margin-left:auto}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--ac)}
+.pvr{display:flex;gap:6px;align-items:center;border-top:1px solid var(--bd);padding:6px 0;font-size:14px}
+.pvr span{flex:1}
+.pvr input{font-size:15px;padding:4px 8px;min-height:34px}
+.pvr .ca{width:5.5em}
+.pvr .dy{width:14em}
+.extra-sel{max-width:42%}
+.extra-inp{flex:1}
+
+.sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.sheet-grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.sheet-col{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.sheet-hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--ac);padding-bottom:6px;margin-bottom:8px;gap:6px}
+.sheet-hd b{font-size:17px;color:var(--ac)}
+.chk-item{display:flex;align-items:flex-start;gap:7px;padding:6px 4px;border-bottom:1px dashed var(--bd)}
+.chk-item:last-child{border-bottom:0}
+.chk-item.done .chk-txt{text-decoration:line-through;opacity:.6}
+.chk-txt{flex:1;font-size:15px;line-height:1.4;white-space:pre-line;word-break:break-word}
+.chk-txt.red{color:#d92d20;font-weight:600}
+.chk-acts{display:none;gap:4px;flex-shrink:0}
+#sheetChecklist.show-edit .chk-acts{display:flex}
+.chk-acts button{min-height:28px;padding:2px 7px;font-size:12px;border-radius:6px}
+.chk-edit-box{flex:1;display:flex;flex-direction:column;gap:5px}
+.chk-edit-box textarea{min-height:56px;font-size:14px}
+.chk-edit-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
+.add-box{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--bd)}
+.add-box textarea{min-height:50px;font-size:14px}
+.add-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.add-row button{min-height:34px;font-size:14px;padding:4px 10px}
+#toggleEditMode.active{background:var(--ac);color:#fff;border-color:var(--ac)}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;display:none;align-items:center;justify-content:center;padding:14px}
+.modal-bg.open{display:flex}
+.modal-box{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;max-width:430px;width:100%;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.modal-hd b{font-size:18px;color:var(--ac)}
+.modal-close{min-height:32px;padding:2px 10px;border-radius:8px;font-size:15px}
+.inst-step{background:var(--tint);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.5}
+.inst-step ol{margin:6px 0 0;padding-left:20px}
+.inst-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.inst-actions button{width:100%;min-height:42px;font-size:15px;font-weight:600;border-radius:10px}
+.btn-dl{background:rgba(22,163,74,.12);color:var(--g);border-color:rgba(22,163,74,.45)}
+
+.mbar{display:none}
+
+@media(max-width:780px){
+  .sheet-grid,.sheet-grid-2{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  main{padding:8px 8px calc(74px + env(safe-area-inset-bottom,0px))}
+  h1{font-size:17px;padding:10px 12px}
+  .hdr-right{width:100%;justify-content:space-between}
+  #syncStatus{font-size:12px}
+  .card{padding:10px;border-radius:10px}
+  .row{gap:8px}
+  .top-fields label{flex:1 1 45%}
+  .top-fields label.full{flex:1 1 100%}
+  .top-fields input,.top-fields select{width:100%}
+  .plan-actions{flex-direction:column;align-items:stretch}
+  .plan-actions label{flex-direction:column;align-items:flex-start}
+  .plan-actions button{width:100%}
+  .th{flex-wrap:wrap}
+  .extra-sel{max-width:100%;width:100%}
+  .extra-inp{width:100%;flex:1 1 100%}
+  .sv,.rm{width:100%;min-height:40px;font-size:15px}
+  #addx,#addb{width:100%;min-height:42px;margin-top:4px}
+  #copy,#copy2{width:100%;margin-left:0;margin-top:4px;min-height:42px}
+  .pvr{flex-wrap:wrap}
+  .pvr span{flex:1 1 100%;font-weight:600}
+  .pvr .ca{width:34%}
+  .pvr .dy{width:63%}
+  .mbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:99;
+    display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+    background:var(--card);border-top:1px solid var(--bd);box-shadow:0 -3px 12px rgba(0,0,0,.12)
+  }
+  .mbar button{flex:1;min-height:42px;font-size:15px;font-weight:600;border-radius:10px}
+  .mbar .b1{background:#1a6fd4;color:#fff;border-color:#1a6fd4}
+  .mbar .b2{background:#0d9488;color:#fff;border-color:#0d9488}
+}
+</style></head><body><main>
+<h1>
+  <span class="title">Báo cáo ca – ĐMT Thuận Nam 12</span>
+  <span class="hdr-right">
+    <span id="syncStatus">🟡 Đang kết nối...</span>
+    <button id="btnSyncNow" type="button" style="font-size:13px;background:rgba(255,255,255,0.9);color:#1a6fd4;border:0;border-radius:999px;padding:4px 10px;min-height:30px;font-weight:700;white-space:nowrap">🔄 Đồng bộ</button>
+    <button id="btnApp" type="button">📲 Tải ứng dụng</button>
+  </span>
+</h1>
+
+<div class="tabs">
+  <button class="tab-btn active" id="tabReport" type="button">📋 Sheet 1: Báo cáo ca</button>
+  <button class="tab-btn" id="tabSheet2" type="button">🗂 Sheet 2: Công việc theo ca &amp; Tháng</button>
+</div>
+
+<div id="sheetReport">
+  <div class="card">
+  <div class="row top-fields">
+    <label>Ngày <input type="date" id="date"></label>
+    <label>Ca <select id="ca"><option>1</option><option>2</option><option selected>3</option></select></label>
+    <span class="chip" id="wd"></span>
+    <label class="full">Nhân viên <input id="staff" value="Long, Nghiêng"></label>
+  </div>
+  <div class="row plan-actions" style="margin-top:10px">
+    <label>Tải kế hoạch (PDF/Excel/CSV): <input type="file" id="file" accept=".pdf,.xlsx,.xls,.csv" multiple></label>
+    <button class="rm" id="oldDel">🗑 Xóa kế hoạch cũ</button>
+    <button id="reset">Xóa tất cả kế hoạch</button>
+  </div>
+  <div class="sm" id="planinfo" style="margin-top:6px"></div>
+  <details id="pv" style="margin-top:8px"><summary id="pvs" style="cursor:pointer;padding:4px 0"></summary><div class="sm">Sửa cột Ca (ví dụ 1,2,3) hoặc cột Ngày (ví dụ 2,9,16) nếu đọc sai.</div><div id="pvb"></div><button class="rm" id="pvdel">Xóa kế hoạch tháng này</button></details></div>
+
+  <div class="card" id="aicard" style="display:none"><b>Trợ lý AI</b> <span class="sm">gõ nhanh ghi chú ca, AI điền vào báo cáo hoặc soát lỗi</span><textarea id="ainote" placeholder="Ví dụ: inverter 57-60 độ, thiếu 1 bóng đèn phòng phân phối, quét nhiệt tủ trung thế bình thường, sạc ắc quy xong"></textarea><div class="row" style="margin-top:6px"><button class="p" id="aifill">AI điền vào báo cáo</button><button id="aicheck">AI soát báo cáo</button><span class="sm" id="aimsg"></span></div><pre id="aiout" style="margin-top:8px"></pre></div>
+
+  <div class="card"><b>Hạng mục theo kế hoạch</b><div id="tasks"></div></div>
+  <div class="card"><b>Việc phát sinh</b><div id="extra"></div>
+  <button id="addx">+ Thêm việc phát sinh</button></div>
+  <div class="card"><div class="row"><b>Báo cáo chi tiết (O&amp;M)</b><span class="chip" id="cnt"></span><button class="p" id="copy">Sao chép báo cáo O&amp;M</button><span class="sm" id="msg"></span></div><pre id="out"></pre></div>
+  <div class="card"><b>Hạng mục báo cáo BLĐ Công ty</b> <span class="sm">(chữ đen: cố định, <span class="red">chữ đỏ</span>: kế hoạch định kỳ)</span><div id="btasks"></div><div id="bextra"></div><button id="addb">+ Thêm việc phát sinh</button></div>
+  <div class="card"><div class="row"><b>Báo cáo BLĐ Công ty</b><button class="p" id="copy2">Sao chép BLĐ (giữ chữ đỏ)</button><span class="sm" id="msg2"></span></div><pre id="out2"></pre></div>
+</div>
+
+<div id="sheetChecklist" style="display:none">
+  <div class="card">
+    <div class="row">
+      <b>Danh mục công việc theo ca &amp; đầu/cuối tháng</b>
+      <span class="sm">Tick hoàn thành hoặc thêm mục mới. Bấm nút Sửa/Xóa để hiện thao tác chỉnh sửa.</span>
+      <button id="toggleEditMode" type="button" style="margin-left:auto">⚙ Sửa/Xóa</button>
+      <button class="sv" id="resetChecklist" type="button">↺ Khôi phục mẫu gốc</button>
+      <span class="sm" id="chkMsg"></span>
+    </div>
+  </div>
+  <div class="sheet-grid" id="gridShifts"></div>
+  <div class="sheet-grid-2" id="gridMonth"></div>
+</div>
+</main>
+
+<div class="modal-bg" id="installModal">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <b>📲 Cài đặt ứng dụng Báo cáo TN12</b>
+      <button class="modal-close" id="closeModal" type="button">✕</button>
+    </div>
+    <div class="sm">Cài ra màn hình chính để mở nhanh như app độc lập, hoặc tải file cài đặt (.html) gửi cho anh em trong ca.</div>
+    <div class="inst-step" id="instGuide"></div>
+    <div class="inst-actions">
+      <button class="p" id="btnPwaInstall" type="button" style="display:none">⚡ Cài đặt ứng dụng ngay (1 chạm)</button>
+      <button class="btn-dl" id="btnDownloadFile" type="button">⬇️ Tải file ứng dụng (.html) về máy</button>
+    </div>
+  </div>
+</div>
+
+<div class="mbar">
+  <button class="b1" onclick="$('copy').click()">📋 Copy O&amp;M</button>
+  <button class="b2" onclick="$('copy2').click()">📋 Copy BLĐ</button>
+</div>
+
+<script>
+const D=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i),ALL=D(1,31),W=n=>D(0,4).map(i=>n+7*i).filter(d=>d<=31);
+const P=[
+["Vận hành, kiểm tra thông số thiết bị trên SCADA","1,2,3",ALL,"Thông số trong dải vận hành bình thường, tín hiệu tốt.",{"1":"Kiểm tra thông số trên SCADA","2":"Kiểm tra thông số trên SCADA"}],
+["Kiểm tra thiết bị nhất thứ TBA 220 kV","2",ALL,"Bên ngoài bình thường, không phát hiện âm thanh lạ từ thiết bị.\nKhí SF6 (bar) MC 231 (A=7,4 B=7,4 C=7,3), MC 271 (A=7,4 B=7,3 C=7,4)\nDòng rò (mA) CSV 271 (A=0,8 B=0,6 C=0,6), CSV 231 (A=0,7 B=0,7 C=0,9)","Kiểm tra thiết bị nhất thứ"],
+["Vệ sinh, quét nhiệt phòng ắc quy","1,2,3",ALL,"Thông thoáng, sạch sẽ.\nNhiệt độ phòng và bình ắc quy bình thường."],
+["Kiểm tra thiết bị phòng phân phối","1,2,3",ALL,"Kiểm tra nghe nhìn thiết bị hoạt động bình thường."],
+["Kiểm tra trạm hợp bộ","1,2",ALL,{"1":"Các trạm hợp bộ hoạt động tốt, không có tín hiệu lỗi.\nTình trạng khuôn viên 7 trạm: Bình thường.\nNhiệt độ của 7 trạm:\n• Trạm 1: 56 – 6\n• Trạm 2: 62 – 6.1\n• Trạm 3: 60 – 5.7\n• Trạm 4: 62 – 6\n• Trạm 5: 60 – 6.5\n• Trạm 6: 62 – 4.8\n• Trạm 7: 60 – 5.8","2":"Các trạm hợp bộ hoạt động tốt, không có tín hiệu lỗi.\nTình trạng khuôn viên 7 trạm: Bình thường."}],
+["Kiểm tra inverter","1,2",ALL,{"1":"Inverter hoạt động tốt, không có tín hiệu báo lỗi. Nhiệt độ inverter (57°C - 60°C).\nTín hiệu các string về inverter của các trạm tốt.","2":"Inverter hoạt động tốt, không có tín hiệu báo lỗi. Nhiệt độ inverter bình thường.\nTín hiệu các string về inverter của các trạm tốt."},"Kiểm tra tín hiệu inverter"],
+["Quét nhiệt MBA TD41, MBA ĐP","1",ALL,"Nhiệt độ bình thường."],
+["Quét nhiệt thiết bị nhất thứ TBA 220 kV","1,2",ALL,{"1":"Nhiệt độ thiết bị bình thường.","2":"Ca 1 đã thực hiện vào lúc 12h40 nên ca 2 không thực hiện nữa."}],
+["Tuần tra, kiểm soát nghe nhìn thiết bị giờ cao điểm","1,2",ALL,"Thiết bị hoạt động bình thường."],
+["Đuổi cò, chim... đậu lên Pin","1,2",ALL,"Đã thực hiện."],
+["Kiểm tra lỗi inverter, smart logger, relay","2",ALL,"Không phát hiện lỗi mới.","Kiểm tra file lỗi inverter, smart logger, relay"],
+["Vệ sinh máy tính SCADA, máy tính làm việc","3",ALL,"Đã thực hiện."],
+["Quét nhiệt thiết bị tủ ngoài trời - TBA 220 kV","2",[2,9,16,23,30],"Đã thực hiện, nhiệt độ thiết bị bình thường."],
+["Vệ sinh thiết bị tủ ngoài trời - TBA 220 kV","2",[10,24],"Đã thực hiện."],
+["Kiểm tra, vệ sinh tủ điện - MBA địa phương","2",[3,10,17,24],"Đã thực hiện, thiết bị bình thường."],
+["Kiểm tra, vệ sinh, quét nhiệt các tủ điện cấp nguồn chiếu sáng ngoài trời, nhà văn phòng, nhà bếp, phòng bơm","2",[4,11,18,25],"Đã thực hiện, nhiệt độ thiết bị bình thường."],
+["Quét nhiệt ngăn nhị thứ (LV và MV) trạm hợp bộ","2",[16],"Đã thực hiện, nhiệt độ thiết bị bình thường."],
+["Kiểm tra, vệ sinh phòng bơm PCCC","2",[5,12,19,26],"Đã thực hiện."],
+["Test bơm PCCC (test độc lập bơm điện và Diesel)","2",[6,13,20,27],"Đã thực hiện, bơm hoạt động bình thường."],
+["Sạc bình ắc quy bơm dầu Diesel","2",[12],"Đã thực hiện."],
+["Kiểm tra, vệ sinh, chạy thử bơm hút bể chứa dầu sự cố","2",W(7),"Đã thực hiện."],
+["Kiểm tra, vệ sinh tất cả tủ chữa cháy ngoài trời, vách tường, bình chữa cháy","1,2",[15],"Đã thực hiện."],
+["Kiểm tra vệ sinh tất cả các tổ hợp chuông đèn báo cháy, tủ trung tâm báo cháy","2",[1],"Đã thực hiện."],
+["Test đèn chiếu sáng sự cố, đèn exit, kiểm tra sơ đồ, tiêu lệnh","2",[28],"Đã thực hiện."],
+["Vệ sinh đầu báo cháy, bình xả khí trong PĐK","2",[18],"Đã thực hiện."],
+["Test đầu báo cháy tủ Hochiki, tủ HCVR-3","2",[30],"Đã thực hiện."],
+["Đo thông số hệ thống ắc quy","1",[1,8,15,22,29],"Đã thực hiện, thông số bình thường."],
+["Kiểm tra, vệ sinh hai trạm thời tiết","2",W(7),"Đã thực hiện."],
+["Vệ sinh bể lọc nước chữa cháy","2",[3,17],"Đã thực hiện."],
+["Kiểm tra, vệ sinh, quét nhiệt ngăn nhị thứ tủ trung thế","3",[2,9,16,23,30],"Đã thực hiện (nhiệt độ thiết bị bình thường)."],
+["Vệ sinh, quét nhiệt thiết bị tủ ĐKBV - phòng điều khiển","3",[3,10,17,24],"Đã thực hiện, nhiệt độ thiết bị bình thường."],
+["Hút bụi dưới sàn nâng 2 lớp trong PĐK","3",ALL,"Đã thực hiện."],
+["Kiểm tra, vệ sinh, quét nhiệt tủ điện cấp nguồn PĐK, PPP","3",[4,11,18,25],"Đã thực hiện, nhiệt độ thiết bị bình thường."],
+["Kiểm tra, vệ sinh, xả ắc quy tủ HCVR-3, tủ Hochiki","2",[5,19],"Đã thực hiện."],
+["Kiểm tra đèn năng lượng mặt trời toàn nhà máy","3",W(7),"Đã thực hiện, đèn sáng bình thường."]
+].map(([name,ca,days,res,rn],i)=>({name,ca,days,res,rn,stt:i+1}));
+const nm=(t,ca)=>typeof t.rn==="object"?(t.rn[ca]||t.name):(t.rn||t.name),rs=(t,ca)=>typeof t.res==="object"?(t.res[ca]??""):t.res;
+const B=[
+{ca:"1",text:"Giám sát, điều khiển quá trình phát điện"},
+{ca:"1",text:"Kiểm tra nhiệt độ dầu, mức dầu 7 THB:\n  + Nhiệt độ dầu: Từ 52 – 54 độ;\n  + Mức dầu: 4.0 – 5.8;\n  + Bên ngoài không có hiện tượng gì bất thường."},
+{ca:"1",text:"Kiểm tra THB STS 01"},
+{ca:"2",text:"Giám sát, điều khiển quá trình phát điện"},
+{ca:"2",text:"Kiểm tra 7 THB"},
+{ca:"2",text:"Kiểm tra, ghi thông số thiết bị trạm 220kV:\n  + MBA hoạt động bình thường, không có tiếng kêu bất thường.\n  + MC, TU, TI, DCL...: hoạt động tốt.\n  + Khí SF6 ở mức tốt;"},
+{ca:"2",text:"Kiểm tra lỗi inverter, relay trong ngày"},
+{ca:"3",text:"Chốt công tơ đo đếm"},
+{ca:"3",text:"Đăng ký công bố công suất cho ngày tới trên SMOV"},
+{ca:"3",text:"Gửi báo cáo sản xuất trong ngày lên NSMO, CSO"},
+{ca:"3",text:"Gửi báo cáo sản lượng tới BLĐ Công ty"},
+{ca:"3",text:"Kiểm tra 7 trạm hợp bộ"},
+{ca:"3",text:"Tuần tra các chốt bảo vệ"},
+{ca:"3",text:"Vệ sinh lau PPP, máy tính SCADA và máy tính làm việc"},
+{ca:"3",text:"Hút bụi dưới sàn nâng 2 lớp trong PĐK"}];
+
+const DEFAULT_CHECKLIST = {
+  ca1: [
+    { id: "c1-1", text: "Đổi Tài khoản Dim và ATS", red: false, done: false },
+    { id: "c1-2", text: "7h đưa AGC vào vận hành (set Q mode-> áp ổn định set V mode)", red: false, done: false },
+    { id: "c1-3", text: "12h30 quét nhiệt trạm ( gửi báo cáo zalo)", red: false, done: false }
+  ],
+  ca2: [
+    { id: "c2-1", text: "Đổi Tài khoản Dim và ATS", red: false, done: false },
+    { id: "c2-2", text: "4h30 thoát AGC", red: false, done: false },
+    { id: "c2-3", text: "5h00 kiểm tra trạm 220kv", red: false, done: false },
+    { id: "c2-4", text: "Làm file CBCS tuần tới( thứ 2)", red: true, done: false },
+    { id: "c2-5", text: "Làm file CBCS ngày tới", red: true, done: false },
+    { id: "c2-6", text: "Báo cáo sản xuất", red: true, done: false },
+    { id: "c2-7", text: "Báo cáo sản lượng", red: true, done: false },
+    { id: "c2-8", text: "Làm file gửi A3", red: true, done: false },
+    { id: "c2-9", text: "Làm file PR:", red: true, done: false },
+    { id: "c2-10", text: "Check lỗi inverter trong ngày", red: true, done: false },
+    { id: "c2-11", text: "Thống kê sản lượng điện trên web", red: true, done: false },
+    { id: "c2-12", text: "Lưu ảnh công suất cuối ngày", red: true, done: false },
+    { id: "c2-13", text: "Làm file nhiệt độ, sản lượng của 7THB", red: true, done: false }
+  ],
+  ca3: [
+    { id: "c3-1", text: "Đổi Tài khoản Dim và ATS", red: false, done: false },
+    { id: "c3-2", text: "CBCS tuần tới( thứ CN)", red: false, done: false },
+    { id: "c3-3", text: "CBCS ngày tới", red: false, done: false },
+    { id: "c3-4", text: "CB Báo cáo sản xuất (A0)", red: false, done: false },
+    { id: "c3-5", text: "Báo cáo sản lượng ( mail,zalo)", red: false, done: false },
+    { id: "c3-6", text: "Gửi BCSX A3 (web)", red: false, done: false },
+    { id: "c3-7", text: "Lưu tổng nhận lên web", red: false, done: false },
+    { id: "c3-8", text: "Dự báo chu kỳ", red: false, done: false }
+  ],
+  dauThang: [
+    { id: "dt-1", text: "đối soát sản lượng điện", red: false, done: false },
+    { id: "dt-2", text: "làm ĐNVT và BBĐG dây DC", red: false, done: false },
+    { id: "dt-3", text: "làm Báo cáo công việc tháng", red: false, done: false },
+    { id: "dt-4", text: "làm BC TTTB 271 ( quét nhiệt cho đầu tháng )", red: false, done: false }
+  ],
+  cuoiThang: []
+};
+
+const SHEET_META = [
+  { key: "ca1", title: "Ca 1", group: "shifts" },
+  { key: "ca2", title: "Ca 2", group: "shifts" },
+  { key: "ca3", title: "Ca 3", group: "shifts" },
+  { key: "dauThang", title: "Đầu Tháng", group: "month" },
+  { key: "cuoiThang", title: "Cuối Tháng", group: "month" }
+];
+
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/  /g,"&nbsp;&nbsp;");
+const $=id=>document.getElementById(id);
+let plan=P,month="12/2026",saved={};
+const ls={g(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+saved=ls.g("kq")||{};
+Object.keys(saved).forEach(k=>{
+  if(/^Kiểm tra trạm hợp bộ\|2$/i.test(k) && /Nhiệt độ.*7 trạm|Trạm 1:/i.test(saved[k]||"")) delete saved[k];
+}); Object.keys(saved).forEach(k=>{ if(/thiết bị nhất thứ/i.test(k)&&!/quét nhiệt/i.test(k)&&/MC\s*231\s*\(A=7,3|MC\s*271\s*\(A=7,3/i.test(saved[k]||"")) delete saved[k]; }); ls.s("kq",saved);ls.s("plan",null);let lib=ls.g("plans")||{},noB=!!ls.g("noB");
+let checklistData = ls.g("checklist_tn12") || JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+let editingChecklistId = null;
+let showEditActions = false;
+let latestThbText = null;
+let latestThbStations = null;
+let latestPrimaryState = ls.g("tn12_primary_state") || {
+  sf231: { A: "7.4", B: "7.4", C: "7.3" },
+  sf271: { A: "7.4", B: "7.3", C: "7.4" },
+  csv271: { A: "0.8", B: "0.6", C: "0.6" },
+  csv231: { A: "0.7", B: "0.7", C: "0.9" }
+};
+function formatPrimaryFromState(st){
+  const fmtABC = (obj, fn) => {
+    const o = obj || {};
+    return `A=${fn(o.A)} B=${fn(o.B)} C=${fn(o.C)}`;
+  };
+  return [
+    "Bên ngoài bình thường, không phát hiện âm thanh lạ từ thiết bị.",
+    `Khí SF6 (bar) MC 231 (${fmtABC(st.sf231, fmtBarComma)}), MC 271 (${fmtABC(st.sf271, fmtBarComma)})`,
+    `Dòng rò (mA) CSV 271 (${fmtABC(st.csv271, fmtLeakComma)}), CSV 231 (${fmtABC(st.csv231, fmtLeakComma)})`
+  ].join("\n");
+}
+function mergePhaseObj(prev, incoming){
+  const out = Object.assign({}, prev || {});
+  if(!incoming || typeof incoming !== "object") return out;
+  ["A","B","C"].forEach(p => {
+    const v = pickPhase(incoming, p, p.toLowerCase(), "pha"+p, "pha_"+p.toLowerCase());
+    if(v !== undefined && v !== null && v !== "" && String(v).trim() !== "?") out[p] = v;
+  });
+  return out;
+}
+let latestPrimaryText = formatPrimaryFromState(latestPrimaryState);
+
+function fmtNumComma(v){
+  if(v === undefined || v === null || v === "") return "?";
+  const n = parseFloat(String(v).replace(",", "."));
+  return Number.isNaN(n) ? String(v) : n.toFixed(2).replace(".", ",");
+}
+
+function fmtBarComma(v){
+  if(v === undefined || v === null || v === "") return "?";
+  const n = parseFloat(String(v).replace(",", "."));
+  if(Number.isNaN(n)) return String(v);
+  const bar = n < 2 ? n * 10 : n;
+  return bar.toFixed(1).replace(".", ",");
+}
+
+function fmtLeakComma(v){
+  if(v === undefined || v === null || v === "") return "?";
+  const n = parseFloat(String(v).replace(",", "."));
+  return Number.isNaN(n) ? String(v) : n.toFixed(1).replace(".", ",");
+}
+
+function pickPhase(obj, ...keys){
+  if(!obj || typeof obj !== "object") return undefined;
+  for(const k of keys){
+    if(obj[k] !== undefined && obj[k] !== null && obj[k] !== "") return obj[k];
+  }
+  return undefined;
+}
+
+function extractPrimaryData(raw){
+  if(!raw || typeof raw !== "object") return null;
+  const root = (raw.csv_tba && raw.csv_tba.bays) || raw.bays || raw.ngan_lo || raw.data || raw;
+  const b271 = root["271"] || root.bay271 || root.ngan_lo_271 || root.mc271 || {};
+  const b231 = root["231"] || root.bay231 || root.ngan_lo_231 || root.mc231 || {};
+
+  const sf231 = b231.sf6 || b231.mc231_sf6 || b231.mc_sf6 || b231.pressure || raw.sf6_231 || {};
+  const sf271 = b271.sf6 || b271.mc271_sf6 || b271.mc_sf6 || b271.pressure || raw.sf6_271 || {};
+  const csv271 = b271.csv || b271.CSV271 || b271.cs271 || b271.csv271 || b271.leakage || b271.dong_ro || b271.csv_271 || {};
+  const csv231 = b231.cs2T1 || b231.cs2t1 || b231.CS2T1 || b231.cs4T1 || b231.CS4T1 || b231.csv || b231.CSV231 || b231.cs231 || b231.leakage || b231.dong_ro || {};
+
+  const nextState = {
+    sf231: mergePhaseObj(latestPrimaryState.sf231, sf231),
+    sf271: mergePhaseObj(latestPrimaryState.sf271, sf271),
+    csv271: mergePhaseObj(latestPrimaryState.csv271, csv271),
+    csv231: mergePhaseObj(latestPrimaryState.csv231, csv231)
+  };
+  const changed = JSON.stringify(nextState) !== JSON.stringify(latestPrimaryState);
+  latestPrimaryState = nextState;
+  if(changed) ls.s("tn12_primary_state", latestPrimaryState);
+  return formatPrimaryFromState(latestPrimaryState);
+}
+let syncErrorActive = false;
+
+const now=new Date();$("date").value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+
+function daysInMonth(ym){
+  const m = String(ym || "").match(/^(\d{4})-(\d{2})$/);
+  if(!m) return 31;
+  return new Date(+m[1], +m[2], 0).getDate();
+}
+
+function formatThbLines(st){
+  const lines = [
+    "Các trạm hợp bộ hoạt động tốt, không có tín hiệu lỗi.",
+    "Tình trạng khuôn viên 7 trạm: Bình thường.",
+    "Nhiệt độ, Mức dầu của 7 trạm:"
+  ];
+  const fmtOil = v => {
+    if(v === undefined || v === null || v === "") return "?";
+    const n = parseFloat(String(v).replace(",", "."));
+    return Number.isNaN(n) ? String(v) : n.toFixed(1);
+  };
+  for(let i=1;i<=7;i++){
+    const item = (st && (st["tram"+i] || st["THB"+i] || st["sts"+i] || st["STS"+i] || (Array.isArray(st) ? st[i] : null))) || {};
+    const temp = item.temp !== undefined && item.temp !== "" ? item.temp : "?";
+    const oil = fmtOil(item.oil);
+    lines.push(`• Trạm ${i}: ${temp} – ${oil}`);
+  }
+  return lines.join("\n");
+}
+
+function switchTab(tab){
+  const isR = tab === "report";
+  $("sheetReport").style.display = isR ? "" : "none";
+  $("sheetChecklist").style.display = isR ? "none" : "";
+  $("tabReport").classList.toggle("active", isR);
+  $("tabSheet2").classList.toggle("active", !isR);
+  if(!isR) renderChecklist();
+}
+$("tabReport").onclick = () => switchTab("report");
+$("tabSheet2").onclick = () => switchTab("checklist");
+
+$("toggleEditMode").onclick = () => {
+  showEditActions = !showEditActions;
+  if(!showEditActions) editingChecklistId = null;
+  $("sheetChecklist").classList.toggle("show-edit", showEditActions);
+  $("toggleEditMode").classList.toggle("active", showEditActions);
+  $("toggleEditMode").textContent = showEditActions ? "✓ Xong Sửa/Xóa" : "⚙ Sửa/Xóa";
+  renderChecklist();
+};
+
+function renderChecklist(){
+  const gShifts = $("gridShifts"), gMonth = $("gridMonth");
+  gShifts.innerHTML = ""; gMonth.innerHTML = "";
+  SHEET_META.forEach(meta => {
+    const col = document.createElement("div");
+    col.className = "sheet-col";
+    const items = checklistData[meta.key] || [];
+    const hd = document.createElement("div");
+    hd.className = "sheet-hd";
+    hd.innerHTML = `<b>${esc(meta.title)}</b><span class="chip">${items.length}</span>`;
+    col.appendChild(hd);
+
+    const list = document.createElement("div");
+    if(!items.length){
+      const empty = document.createElement("div");
+      empty.className = "sm";
+      empty.style.padding = "8px 2px";
+      empty.textContent = "Chưa có mục nào. Thêm bên dưới.";
+      list.appendChild(empty);
+    }
+    items.forEach(it => {
+      const row = document.createElement("div");
+      row.className = "chk-item" + (it.done ? " done" : "");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!it.done;
+      cb.onchange = () => {
+        it.done = cb.checked;
+        saveChecklist(true);
+      };
+      row.appendChild(cb);
+
+      if(editingChecklistId === it.id){
+        const box = document.createElement("div");
+        box.className = "chk-edit-box";
+        const ta = document.createElement("textarea");
+        ta.value = it.text;
+        const ctrl = document.createElement("div");
+        ctrl.className = "chk-edit-row";
+        const redLbl = document.createElement("label");
+        const redCb = document.createElement("input");
+        redCb.type = "checkbox";
+        redCb.checked = !!it.red;
+        redLbl.appendChild(redCb);
+        redLbl.appendChild(document.createTextNode("Chữ đỏ"));
+        const btnSave = document.createElement("button");
+        btnSave.className = "sv";
+        btnSave.style.marginTop = "0";
+        btnSave.textContent = "Lưu";
+        btnSave.onclick = () => {
+          const val = ta.value.trim();
+          if(!val) return;
+          it.text = val;
+          it.red = redCb.checked;
+          editingChecklistId = null;
+          saveChecklist(true);
+        };
+        const btnCancel = document.createElement("button");
+        btnCancel.style.minHeight = "30px";
+        btnCancel.style.padding = "2px 8px";
+        btnCancel.style.fontSize = "13px";
+        btnCancel.textContent = "Hủy";
+        btnCancel.onclick = () => { editingChecklistId = null; renderChecklist(); };
+        ctrl.append(redLbl, btnSave, btnCancel);
+        box.append(ta, ctrl);
+        row.appendChild(box);
+      } else {
+        const txt = document.createElement("div");
+        txt.className = "chk-txt" + (it.red ? " red" : "");
+        txt.textContent = (meta.group === "month" ? "- " : "❖ ") + it.text;
+        const acts = document.createElement("div");
+        acts.className = "chk-acts";
+        const bEdit = document.createElement("button");
+        bEdit.textContent = "Sửa";
+        bEdit.onclick = () => { editingChecklistId = it.id; renderChecklist(); };
+        const bDel = document.createElement("button");
+        bDel.className = "rm";
+        bDel.style.marginTop = "0";
+        bDel.textContent = "Xóa";
+        bDel.onclick = () => {
+          checklistData[meta.key] = (checklistData[meta.key] || []).filter(x => x.id !== it.id);
+          saveChecklist(true);
+        };
+        acts.append(bEdit, bDel);
+        row.append(txt, acts);
+      }
+      list.appendChild(row);
+    });
+    col.appendChild(list);
+
+    const addBox = document.createElement("div");
+    addBox.className = "add-box";
+    const addTa = document.createElement("textarea");
+    addTa.placeholder = `Thêm mục cho ${meta.title}...`;
+    const addRow = document.createElement("div");
+    addRow.className = "add-row";
+    const redLbl = document.createElement("label");
+    const redCb = document.createElement("input");
+    redCb.type = "checkbox";
+    redLbl.appendChild(redCb);
+    redLbl.appendChild(document.createTextNode("Chữ đỏ"));
+    const addBtn = document.createElement("button");
+    addBtn.className = "p";
+    addBtn.textContent = "+ Thêm";
+    addBtn.onclick = () => {
+      const val = addTa.value.trim();
+      if(!val) return;
+      checklistData[meta.key] = checklistData[meta.key] || [];
+      checklistData[meta.key].push({
+        id: meta.key + "-" + Date.now() + "-" + Math.random().toString(36).slice(2,6),
+        text: val,
+        red: redCb.checked,
+        done: false
+      });
+      addTa.value = "";
+      redCb.checked = false;
+      saveChecklist(true);
+    };
+    addRow.append(redLbl, addBtn);
+    addBox.append(addTa, addRow);
+    col.appendChild(addBox);
+
+    if(meta.group === "shifts") gShifts.appendChild(col);
+    else gMonth.appendChild(col);
+  });
+}
+
+function saveChecklist(sync){
+  ls.s("checklist_tn12", checklistData);
+  renderChecklist();
+  if(sync) pushSync();
+}
+
+$("resetChecklist").onclick = () => {
+  if(!confirm("Khôi phục lại toàn bộ danh mục mẫu gốc của Ca 1, Ca 2, Ca 3, Đầu Tháng, Cuối Tháng?")) return;
+  checklistData = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+  editingChecklistId = null;
+  saveChecklist(true);
+  $("chkMsg").textContent = "Đã khôi phục mẫu gốc";
+  setTimeout(() => $("chkMsg").textContent = "", 2500);
+};
+
+function computeThbRange(st){
+  const temps = [], oils = [];
+  for(let i=1;i<=7;i++){
+    const item = (st && st["tram"+i]) || {};
+    const t = parseFloat(String(item.temp ?? "").replace(",", "."));
+    const o = parseFloat(String(item.oil ?? "").replace(",", "."));
+    if(!Number.isNaN(t)) temps.push(t);
+    if(!Number.isNaN(o)) oils.push(o);
+  }
+  const fmt = (arr, decimals) => {
+    if(!arr.length) return null;
+    const min = Math.min(...arr), max = Math.max(...arr);
+    const f = n => decimals ? n.toFixed(decimals) : String(Math.round(n));
+    return min === max ? f(min) : `${f(min)} – ${f(max)}`;
+  };
+  return { tempRange: fmt(temps, 0), oilRange: fmt(oils, 1) };
+}
+
+function applyThbToReport(){
+  let changed = false;
+  if(latestThbText){
+    const ca = $("ca").value;
+    if(ca === "1"){
+      document.querySelectorAll("#tasks .task").forEach(el => {
+        const title = el.querySelector("span")?.textContent || "";
+        if(/trạm hợp bộ/i.test(title)){
+          const ta = el.querySelector("textarea");
+          if(ta && document.activeElement !== ta && ta.value !== latestThbText){
+            ta.value = latestThbText;
+            const k = title + "|" + ca;
+            if(saved[k] !== latestThbText){ saved[k] = latestThbText; ls.s("kq", saved); }
+            changed = true;
+          }
+        }
+      });
+    }
+  }
+  if(latestThbStations){
+    const { tempRange, oilRange } = computeThbRange(latestThbStations);
+    if(tempRange || oilRange){
+      document.querySelectorAll("#btasks .task").forEach(el => {
+        const ta = el.querySelector("textarea");
+        if(!ta || document.activeElement === ta) return;
+        let nextVal = ta.value;
+        if(tempRange && /Nhiệt độ dầu:/i.test(nextVal)){
+          nextVal = nextVal.replace(/(Nhiệt độ dầu:\s*)[^\n;]+/i, `$1Từ ${tempRange} độ`);
+        }
+        if(oilRange && /Mức dầu:/i.test(nextVal)){
+          nextVal = nextVal.replace(/(Mức dầu:\s*)[^\n;]+/i, `$1${oilRange}`);
+        }
+        if(nextVal !== ta.value){
+          ta.value = nextVal;
+          changed = true;
+        }
+      });
+    }
+  }
+  if(latestPrimaryText){
+    const ca = $("ca").value;
+    document.querySelectorAll("#tasks .task").forEach(el => {
+      const title = el.querySelector("span")?.textContent || "";
+      if(/thiết bị nhất thứ/i.test(title) && !/quét nhiệt/i.test(title)){
+        const ta = el.querySelector("textarea");
+        const k = title + "|" + ca;
+        const hasOld73 = /MC\s*231\s*\(A=7,3\s*B=7,3\s*C=7,3\)|MC\s*271\s*\(A=7,3\s*B=7,3\s*C=7,3\)/i.test(ta?.value || "") || /MC\s*231\s*\(A=7,3\s*B=7,3\s*C=7,3\)|MC\s*271\s*\(A=7,3\s*B=7,3\s*C=7,3\)/i.test(saved[k] || "");
+        const staleDefault = !saved[k] || /SF6.*A=\?|CSV\s*271\s*\([^)]*\?/i.test(saved[k]) || hasOld73;
+        if(ta && document.activeElement !== ta && (staleDefault || ta.value !== latestPrimaryText)){
+          ta.value = latestPrimaryText;
+          saved[k] = latestPrimaryText;
+          ls.s("kq", saved);
+          changed = true;
+        }
+      }
+    });
+  }
+  if(changed){ gen(); if(typeof pushSync === "function") pushSync(); }
+}
+
+function render(){
+ plan=pickPlan();$("planinfo").textContent=planMsg();renderB();renderPV();
+ try{$("wd").textContent=["Chủ nhật","Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7"][new Date($("date").value+"T00:00").getDay()]}catch(e){}
+ const d=+$("date").value.slice(8,10),ca=$("ca").value,box=$("tasks");box.innerHTML="";
+ const mk=(name,res,stt)=>{const k=name+"|"+ca,el=document.createElement("div");el.className="task";if(stt)el.dataset.stt=stt;
+  el.innerHTML='<div class="th"><input type="checkbox" checked><b class="no"></b><span></span></div><textarea></textarea><button class="sv">Lưu làm kết quả mặc định</button>';
+  el.querySelector("span").textContent=name;
+  const ta=el.querySelector("textarea");ta.value=saved[k]??res;
+  const saveTaskLocal=()=>{saved[k]=ta.value;ls.s("kq",saved);};
+  ta.oninput=()=>{saveTaskLocal();gen();pushSync();};
+  el.querySelector("input").onchange=()=>{gen();pushSync();};
+  el.querySelector(".sv").onclick=()=>{saveTaskLocal();const payload={key:k,name:name,ca:ca,text:ta.value,updatedAt:Date.now()};taskDefaultsRef.child(encodeTaskDefaultKey(k)).set(payload).then(()=>flash("Đã lưu mặc định (đồng bộ mọi máy)")).catch(()=>flash("Đã lưu máy này (lỗi mạng Firebase)"));pushSync();};
+  box.appendChild(el)};
+ plan.forEach(t=>{if(!t.days.includes(d)||!t.ca.split(",").map(s=>s.trim()).includes(ca))return;mk(nm(t,ca),rs(t,ca)||"Đã thực hiện.",t.stt)});
+ if(!box.children.length)box.textContent="Không có hạng mục nào theo kế hoạch cho ngày/ca này.";
+ applyThbToReport();
+ gen()}
+function readExtraList(){
+  return [...document.querySelectorAll("#extra .task")].map(el => ({
+    nm: (el.querySelector(".extra-inp")?.value || "").trim(),
+    res: el.querySelector("textarea")?.value || "",
+    stt: el.dataset.stt || ""
+  })).filter(x => x.nm || x.res);
+}
+function saveExtraDefaultsToFirebase(reason){
+  const ca = $("ca").value;
+  const items = readExtraList();
+  const payload = { ca, items, updatedAt: Date.now() };
+  ls.s("extra_defaults_" + ca, items);
+  return extraDefaultsRef.child("ca_" + ca).set(payload).then(() => {
+    flash(reason || "Đã lưu việc phát sinh (đồng bộ mọi máy)");
+    pushSync();
+  }).catch(() => {
+    flash("Đã lưu máy này (lỗi mạng Firebase)");
+    pushSync();
+  });
+}
+function addExtra(){const el=document.createElement("div");el.className="task";
+ el.innerHTML='<div class="th"><b class="no"></b><select class="extra-sel"></select><input class="extra-inp" placeholder="Tên việc (chọn hoặc tự nhập)"></div><textarea placeholder="Kết quả"></textarea><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="sv sv-extra" style="margin-top:0">Lưu việc phát sinh (đồng bộ)</button><button type="button" class="rm" style="margin-top:0">Xóa việc này</button></div>';
+ const sel=el.querySelector("select"),inp=el.querySelector("input"),ta=el.querySelector("textarea"),cax=$("ca").value;
+ sel.add(new Option("Chọn việc trong kế hoạch...",""));plan.forEach((t,i)=>sel.add(new Option(t.name,i)));sel.add(new Option("Khác (tự nhập)","other"));
+ sel.onchange=()=>{delete el.dataset.stt;if(sel.value==="other"){inp.value="";ta.value="";inp.focus()}else if(sel.value!==""){const t=plan[+sel.value];el.dataset.stt=t.stt;inp.value=t.name;ta.value=saved[t.name+"|"+cax]??(rs(t,cax)||"Đã thực hiện.")}gen()};
+ el.querySelector(".sv-extra").onclick=()=>saveExtraDefaultsToFirebase("Đã lưu việc phát sinh (đồng bộ mọi máy)");
+ el.querySelector(".rm").onclick=()=>{el.remove();gen();pushSync();};
+ el.querySelectorAll("input,textarea").forEach(x=>{x.oninput=()=>{gen();pushSync();}});$("extra").appendChild(el)}
+function gen(){genB();genOM()}
+function renderB(){
+ const d=+$("date").value.slice(8,10),ca=$("ca").value,box=$("btasks");box.innerHTML="";
+ const mkb=(text,red,key)=>{const k="B|"+key+"|"+ca,el=document.createElement("div");el.className="task";if(red)el.dataset.red="1";el.dataset.bkey=key;
+  el.innerHTML='<div class="th"><input type="checkbox" checked><textarea></textarea></div><button class="sv">Lưu làm mặc định</button>';
+  const ta=el.querySelector("textarea");ta.value=saved[k]??text;ta.rows=Math.max(1,text.split("\n").length);if(red)ta.className="red";
+  const saveBLocal=()=>{saved[k]=ta.value;ls.s("kq",saved);};
+  ta.oninput=()=>{saveBLocal();gen();pushSync();};
+  el.querySelector("input").onchange=()=>{gen();pushSync();};
+  el.querySelector(".sv").onclick=()=>{saveBLocal();flash2("Đã lưu mặc định");pushSync()};
+  box.appendChild(el)};
+ B.filter(b=>b.ca===ca).forEach((b,idx)=>mkb(b.text,false,ca+"_"+idx+"_"+b.text.slice(0,24)));
+ plan.forEach(t=>{if(t.days.length<25&&t.days.includes(d)&&t.ca.split(",").map(s=>s.trim()).includes(ca))mkb(t.name,true,"P_"+t.stt+"_"+t.name.slice(0,24))})}
+function genB(){
+ const [y,m,d]=$("date").value.split("-"),items=[];
+ document.querySelectorAll("#btasks .task,#bextra .task").forEach(el=>{if(!el.querySelector("input").checked)return;
+  const v=el.querySelector("textarea").value.split("\n").map(s=>s.trimEnd()).filter(s=>s.trim());if(v.length)items.push({v,red:!!el.dataset.red})});
+ const head="Báo cáo BLĐ Công ty: Ca "+$("ca").value+" ngày "+d+"/"+m+"/"+y+" gồm "+$("staff").value+".",lines=[];
+ items.forEach((it,i)=>{const isLast=i===items.length-1;let s=it.v[0].trim();
+  if(isLast&&it.v.length===1)s=s.replace(/[;.]+$/,"")+".";else if(!s.endsWith(":"))s=s.replace(/[;.]+$/,"")+";";
+  lines.push({t:"- "+s,red:it.red});
+  it.v.slice(1).forEach((x,j)=>{let u="  "+x.trim();if(isLast&&j===it.v.length-2)u=u.replace(/[;.]+$/,"")+".";lines.push({t:u,red:it.red})})});
+ const plain=head+"\n"+lines.map(l=>l.t).join("\n"),
+  html=[esc(head)].concat(lines.map(l=>l.red?'<span style="color:#d92d20">'+esc(l.t)+'</span>':esc(l.t))).join("<br>");
+ window._b2={plain,html};$("out2").innerHTML=html}
+$("addb").onclick=()=>{const el=document.createElement("div");el.className="task";el.innerHTML='<div class="th"><input type="checkbox" checked><textarea placeholder="Nội dung việc phát sinh"></textarea></div><button class="rm">Xóa việc này</button>';el.querySelector("textarea").oninput=gen;el.querySelector("input").onchange=gen;el.querySelector(".rm").onclick=()=>{el.remove();gen();pushSync()};$("bextra").appendChild(el);gen()};
+function flash2(t){$("msg2").textContent=t;const mb=document.querySelector(".mbar .b2");if(mb){const o=mb.textContent;mb.textContent="✓ "+t;setTimeout(()=>mb.textContent=o,2000)}setTimeout(()=>$("msg2").textContent="",2500)}
+$("copy2").onclick=async()=>{const b=window._b2;if(!b)return;
+ try{await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob(["<div>"+b.html+"</div>"],{type:"text/html"}),"text/plain":new Blob([b.plain],{type:"text/plain"})})]);flash2("Đã sao chép BLĐ")}
+ catch(e){try{await navigator.clipboard.writeText(b.plain);flash2("Đã sao chép BLĐ")}catch(e2){flash2("Hãy bôi đen rồi sao chép")}}};
+async function parsePdf(buf){
+ const lib=window.pdfjsLib;if(!lib)throw 0;
+ lib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+ const pdf=await lib.getDocument({data:new Uint8Array(buf)}).promise;
+ for(let p=1;p<=pdf.numPages;p++){
+  const tc=await(await pdf.getPage(p)).getTextContent(),tk=[],rw=[];
+  tc.items.forEach(it=>{const s=it.str;rw.push({s,y:it.transform[5],x0:it.transform[4],cx:it.transform[4]+(it.width||0)/2});if(!s.trim()){if(tk.length&&s.length)tk[tk.length-1].sp1=true;return}const x=it.transform[4],y=it.transform[5],w=it.width||0,parts=[...s.matchAll(/\S+/g)];
+   if(parts.length===1||!w){tk.push({s:s.trim(),cx:x+w/2,y,x0:x,x1:x+w,h:it.height||8,sp0:/^\s/.test(s),sp1:/\s$/.test(s)});return}
+   parts.forEach(m=>tk.push({s:m[0],cx:x+(m.index+m[0].length/2)/s.length*w,y,x0:x+m.index/s.length*w,x1:x+(m.index+m[0].length)/s.length*w,h:it.height||8,sp0:m.index>0,sp1:m.index+m[0].length<s.length}))});
+  const r=planFromTokens(tk,rw);if(r&&r.length){const mm=rw.map(t=>t.s).join("").match(/TH[ÁA]NG\s*(\d{1,2})\s*\/\s*(\d{4})/i);if(mm)r.ym=mm[2]+"-"+mm[1].padStart(2,"0");return r}}
+ throw 0}
+function planFromTokens(tk,rw){
+ const g={};tk.filter(t=>/^\d{1,2}$/.test(t.s)).forEach(t=>{const k=Math.round(t.y/2);(g[k]=g[k]||[]).push(t)});
+ const hk=Object.keys(g).find(k=>g[k].filter(t=>+t.s>=1&&+t.s<=31).length>=25);if(!hk)return null;
+ const hdr=g[hk].sort((a,b)=>a.cx-b.cx),hy=hdr[0].y,cols=hdr.map(t=>({d:+t.s,cx:t.cx})),cw=(cols[cols.length-1].cx-cols[0].cx)/(cols[cols.length-1].cx-cols[0].cx?cols.length-1:1),
+  left=cols[0].cx-cw*0.6,right=cols[cols.length-1].cx+cw*0.6,body=tk.filter(t=>t.y<hy-2);
+ const nums=body.filter(t=>/^\d{1,2}$/.test(t.s)&&t.cx<left);if(nums.length<3)return null;
+ const mx=Math.min(...nums.map(t=>t.cx)),stt=nums.filter(t=>t.cx<mx+12).sort((a,b)=>b.y-a.y);if(stt.length<3)return null;
+ const rh=stt.slice(1).map((t,i)=>stt[i].y-t.y).sort((a,b)=>a-b)[Math.floor((stt.length-1)/2)],sset=new Set(stt),rows=stt.map(()=>[]);
+ body.forEach(t=>{if(sset.has(t))return;let bi=0,bd=1e9;stt.forEach((s,i)=>{const dd=Math.abs(s.y-t.y);if(dd<bd){bd=dd;bi=i}});if(bd<rh*0.75)rows[bi].push(t)});
+ const rr=stt.map(()=>[]);rw.forEach(t=>{if(t.cx>=left)return;if(/^\d{1,2}$/.test(t.s.trim())&&t.cx<mx+12)return;let bi=0,bd=1e9;stt.forEach((s,i)=>{const dd=Math.abs(s.y-t.y);if(dd<bd){bd=dd;bi=i}});if(bd<rh*0.75)rr[bi].push(t)});
+ const nameOf=a=>{a.sort((p,q)=>Math.round(q.y/3)-Math.round(p.y/3)||p.x0-q.x0);let o="",ly=null;a.forEach(t=>{const k=Math.round(t.y/3);if(ly!==null&&k!==ly)o+=" ";o+=t.s;ly=k});return o};
+ const out=[];
+ rows.forEach((r,ri)=>{const name=nameOf(rr[ri]).replace(/\s+/g," ").trim(),
+  ca=r.filter(t=>t.cx>right).sort((a,b)=>a.cx-b.cx).map(t=>t.s).join("").replace(/\s/g,""),
+  days=[...new Set(r.filter(t=>t.cx>=left&&t.cx<=right&&/^x$/i.test(t.s)).map(t=>cols.reduce((b,c)=>Math.abs(c.cx-t.cx)<Math.abs(b.cx-t.cx)?c:b).d))].sort((a,b)=>a-b);
+  if(!name||!/^[123](,[123])*$/.test(ca))return;
+  out.push({name,ca,days,stt:+stt[ri].s})});
+ return out}
+let SAMPLE=null;
+(async()=>{try{if(window.claude)SAMPLE=await claude.use("sample")}catch(e){}if(SAMPLE)$("aicard").style.display="block"})();
+function aiCtx(){const [y,m,d]=$("date").value.split("-");
+ return{ngay:d+"/"+m+"/"+y,ca:$("ca").value,
+  baocao_OM:[...document.querySelectorAll("#tasks .task")].map(el=>({ten:el.querySelector("span").textContent,ketqua:el.querySelector("textarea").value})),
+  baocao_BLD:[...document.querySelectorAll("#btasks .task")].map(el=>({noidung:el.querySelector("textarea").value}))}}
+function aiErr(e){const c=e&&e.code;$("aimsg").textContent=c==="not_granted"?"Bạn chưa cho phép dùng AI":c==="rate_limited"?"AI đang bận, thử lại sau":"Lỗi AI, hãy thử lại"}
+function applyAI(r){if(!r)return;const om=r.cap_nhat_OM||{},bd=r.cap_nhat_BLD||{};
+ document.querySelectorAll("#tasks .task").forEach(el=>{const v=om[el.querySelector("span").textContent];if(typeof v==="string")el.querySelector("textarea").value=v});
+ document.querySelectorAll("#btasks .task").forEach(el=>{const ta=el.querySelector("textarea"),v=bd[ta.value.split("\n")[0].trim()];if(typeof v==="string")ta.value=v});
+ (r.phat_sinh||[]).forEach(p=>{if(!p||!p.ten)return;addExtra();const e=$("extra").lastChild;e.querySelector("input").value=p.ten;e.querySelector("textarea").value=p.ketqua||"Đã thực hiện.";
+  $("addb").click();$("bextra").lastChild.querySelector("textarea").value=p.ten});
+ gen();pushSync()}
+$("aifill").onclick=async()=>{const note=$("ainote").value.trim();if(!note||!SAMPLE)return;
+ $("aimsg").textContent="AI đang xử lý...";$("aifill").disabled=true;
+ try{const r=await SAMPLE.json(`Bạn là trợ lý viết báo cáo vận hành nhà máy điện mặt trời (tiếng Việt, văn phong kỹ thuật ngắn gọn).\nDữ liệu hiện tại: `+JSON.stringify(aiCtx())+`\nGhi chú của nhân viên ca: `+note+`\nNhiệm vụ: đưa ghi chú vào đúng hạng mục. Quy tắc: chỉ cập nhật hạng mục liên quan tới ghi chú; giữ nội dung cũ nếu không mâu thuẫn; không bịa số liệu; viết 'ắc quy', 'inverter', 'smart logger'; mỗi ý một dòng, không thêm gạch đầu dòng. Việc không khớp hạng mục nào cho vào phat_sinh.\nTrả về JSON duy nhất dạng: {"cap_nhat_OM":{"<tên hạng mục đúng như dữ liệu>":"kết quả đầy đủ mới"},"cap_nhat_BLD":{"<dòng đầu của nội dung hạng mục BLĐ đúng như dữ liệu>":"nội dung đầy đủ mới (nhiều dòng, dòng con bắt đầu bằng 2 khoảng trắng và dấu +)"},"phat_sinh":[{"ten":"...","ketqua":"..."}]}`,{modelTier:"default",cache:false});
+  applyAI(r);$("aimsg").textContent="Đã điền, hãy kiểm tra lại trước khi gửi"}catch(e){aiErr(e)}$("aifill").disabled=false};
+const fit=t=>{if(!t.offsetParent)return;t.style.height="auto";t.style.height=Math.min(t.scrollHeight+2,420)+"px"};
+const fitAll=()=>document.querySelectorAll("textarea").forEach(fit);
+document.addEventListener("input",e=>{if(e.target.tagName==="TEXTAREA")fit(e.target)});
+const nk=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/đ/g,"d");
+const RULES=[
+[/van hanh.*scada|thong so.*scada/,"Vận hành, kiểm tra thông số thiết bị trên SCADA"],
+[/quet nhiet mba/,"Quét nhiệt MBA TD41, MBA ĐP"],
+[/quet nhiet.*nhat thu/,"Quét nhiệt thiết bị nhất thứ TBA 220 kV"],
+[/nhat thu/,"Kiểm tra thiết bị nhất thứ TBA 220 kV"],
+[/phong ac quy/,"Vệ sinh, quét nhiệt phòng ắc quy"],
+[/phong phan phoi/,"Kiểm tra thiết bị phòng phân phối"],
+[/lv va mv|nhi thu.*tram hop bo/,"Quét nhiệt ngăn nhị thứ (LV và MV) trạm hợp bộ"],
+[/nhi thu.*trung the/,"Kiểm tra, vệ sinh, quét nhiệt ngăn nhị thứ tủ trung thế"],
+[/^kiem tra tram hop bo/,"Kiểm tra trạm hợp bộ"],
+[/^kiem tra inverter/,"Kiểm tra inverter"],
+[/loi inverter/,"Kiểm tra lỗi inverter, smart logger, relay"],
+[/tuan tra.*cao diem/,"Tuần tra, kiểm soát nghe nhìn thiết bị giờ cao điểm"],
+[/duoi co/,"Đuổi cò, chim... đậu lên Pin"],
+[/may tinh scada/,"Vệ sinh máy tính SCADA, máy tính làm việc"],
+[/quet nhiet.*tu ngoai troi/,"Quét nhiệt thiết bị tủ ngoài trời - TBA 220 kV"],
+[/tu ngoai troi/,"Vệ sinh thiết bị tủ ngoài trời - TBA 220 kV"],
+[/tu dien.*mba dia phuong/,"Kiểm tra, vệ sinh tủ điện - MBA địa phương"],
+[/cap nguon.*(pdk|ppp)/,"Kiểm tra, vệ sinh, quét nhiệt tủ điện cấp nguồn PĐK, PPP"],
+[/cap nguon/,"Kiểm tra, vệ sinh, quét nhiệt các tủ điện cấp nguồn chiếu sáng ngoài trời, nhà văn phòng, nhà bếp, phòng bơm"],
+[/thiet bi chua chay|tu chua chay/,"Kiểm tra, vệ sinh tất cả tủ chữa cháy ngoài trời, vách tường, bình chữa cháy"],
+[/den exit|den chieu sang|tin hieu.*bao chay/,"Test đèn chiếu sáng sự cố, đèn exit, kiểm tra sơ đồ, tiêu lệnh"],
+[/^test dau bao chay/,"Test đầu báo cháy tủ Hochiki, tủ HCVR-3"],
+[/ve sinh dau bao chay/,"Vệ sinh đầu báo cháy, bình xả khí trong PĐK"],
+[/bao chay/,"Kiểm tra vệ sinh tất cả các tổ hợp chuông đèn báo cháy, tủ trung tâm báo cháy"],
+[/sac.*ac quy.*diesel/,"Sạc bình ắc quy bơm dầu Diesel"],
+[/test bom|chay thu bom pccc/,"Test bơm PCCC (test độc lập bơm điện và Diesel)"],
+[/bom hut be/,"Kiểm tra, vệ sinh, chạy thử bơm hút bể chứa dầu sự cố"],
+[/phong bom/,"Kiểm tra, vệ sinh phòng bơm PCCC"],
+[/xa ac quy|hcvr/,"Kiểm tra, vệ sinh, xả ắc quy tủ HCVR-3, tủ Hochiki"],
+[/he thong ac quy/,"Đo thông số hệ thống ắc quy"],
+[/hai tram thoi tiet/,"Kiểm tra, vệ sinh hai trạm thời tiết"],
+[/be loc nuoc/,"Vệ sinh bể lọc nước chữa cháy"],
+[/dkbv|tu thuoc phong dieu khien/,"Vệ sinh, quét nhiệt thiết bị tủ ĐKBV - phòng điều khiển"],
+[/den nang luong/,"Kiểm tra đèn năng lượng mặt trời toàn nhà máy"],
+[/tu bang.*phong dieu khien/,{res:"Tủ sạch sẽ, gọn gàng, thiết bị bình thường."}]];
+function dflt(name){const k=nk(name),f=s=>s.replace(/[^a-z0-9]/g,""),x=P.find(p=>f(nk(p.name))===f(k));if(x)return x;
+ for(const [r,v] of RULES)if(r.test(k))return typeof v==="string"?(P.find(p=>p.name===v)||{}):v;return{}}
+const withDef=t=>{if(t.res!==undefined)return t;const d=dflt(t.name);return Object.assign({},t,{res:d.res,rn:d.rn})};
+const have=ym=>lib[ym]||(ym==="2026-11"&&!noB?P:null);
+function pickPlan(){const ym=$("date").value.slice(0,7),maxD=daysInMonth(ym);return (have(ym)||(noB?[]:P)).map((t,i)=>withDef(Object.assign({},t,{stt:t.stt||(i+1),days:(t.days||[]).filter(d=>d>=1&&d<=maxD)})))}
+function planMsg(){const ym=$("date").value.slice(0,7),lb=k=>k.slice(5)+"/"+k.slice(0,4),ks=Object.keys(lib);if(!noB&&!ks.includes("2026-11"))ks.push("2026-11");
+ return (have(ym)?"Kế hoạch tháng "+lb(ym)+" ("+plan.length+" hạng mục)":"Chưa có kế hoạch tháng "+lb(ym)+(noB?". ":", đang dùng tạm kế hoạch tháng 11/2026. ")+"Hãy tải file PDF của tháng này.")+" · Đã nạp: "+ks.sort().map(lb).join(", ")}
+function savePlan(){const ym=$("date").value.slice(0,7);lib[ym]=plan.map(t=>({name:t.name,ca:t.ca,days:t.days,stt:t.stt}));ls.s("plans",lib);render();pushSync()}
+function renderPV(){const box=$("pvb");box.innerHTML="";$("pvs").textContent="Xem / sửa kế hoạch đang dùng ("+plan.length+" hạng mục)";
+ plan.forEach((t,i)=>{const r=document.createElement("div");r.className="pvr";r.innerHTML='<span></span><input class="ca" placeholder="Ca"><input class="dy" placeholder="Ngày">';
+  r.firstChild.textContent=t.stt+". "+t.name;const ci=r.querySelector(".ca"),di=r.querySelector(".dy");ci.value=t.ca;di.value=t.days.join(",");
+  ci.onchange=()=>{t.ca=ci.value.replace(/\s/g,"");savePlan()};
+  di.onchange=()=>{const maxD=daysInMonth($("date").value.slice(0,7));t.days=di.value.split(/[ ,;]+/).map(Number).filter(n=>n>0&&n<=maxD);savePlan()};box.appendChild(r)})}
+async function parseXls(buf){const wb=XLSX.read(buf,{type:"array"}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""});
+ const hi=rows.findIndex(r=>r.filter(c=>/^\d+$/.test(String(c).trim())).length>=28);if(hi<0)throw 0;
+ const cols=[];rows[hi].forEach((c,j)=>{if(/^\d+$/.test(String(c).trim()))cols.push([j,+c])});
+ const last=cols[cols.length-1][0],np=[];
+ rows.slice(hi+1).forEach(r=>{if(!/^\d+$/.test(String(r[0]).trim()))return;const name=String(r[1]).replace(/\s+/g," ").trim(),ca=String(r[last+1]??"").replace(/\s/g,"");
+  if(!name||!/^[123](,[123])*$/.test(ca))return;np.push({name,ca,days:cols.filter(([j])=>String(r[j]).trim().toLowerCase()==="x").map(x=>x[1]),stt:+String(r[0]).trim()})});
+ const t=JSON.stringify(rows.slice(0,6)).match(/TH[ÁA]NG\s*(\d{1,2})\s*\/\s*(\d{4})/i);if(t)np.ym=t[2]+"-"+t[1].padStart(2,"0");return np}
+$("file").onchange=async e=>{const fl=[...e.target.files];e.target.value="";if(!fl.length)return;const ok=[],bad=[];
+ for(const f of fl){try{const buf=await f.arrayBuffer(),np=/\.pdf$/i.test(f.name)?await parsePdf(buf):await parseXls(buf);
+  if(!np||np.length<10)throw 0;let ym=np.ym;
+  if(!ym){const m=f.name.match(/_T(\d{1,2})[^0-9]+(20\d\d)/i)||f.name.match(/(\d{1,2})[-_.](20\d\d)/);ym=m?m[2]+"-"+m[1].padStart(2,"0"):$("date").value.slice(0,7)}
+  lib[ym]=np.map(t=>({name:t.name,ca:t.ca,days:t.days,stt:t.stt}));ok.push(ym.slice(5)+"/"+ym.slice(0,4)+": "+np.length+" mục")}catch(err){bad.push(f.name)}}
+ ls.s("plans",lib);render();pushSync();$("planinfo").textContent+=" · Vừa nạp "+ok.join("; ")+(bad.length?" · KHÔNG đọc được: "+bad.join(", "):"");
+ if(bad.length)alert("Không đọc được: "+bad.join(", ")+". File PDF phải là dạng chữ (không phải ảnh scan), có bảng ngày 1..30, Stt, tên hạng mục và cột Ca.")};
+function genOM(){
+ const [y,m,d]=$("date").value.split("-"),ca=$("ca").value;
+ const planned=[],others=[];
+ document.querySelectorAll("#tasks .no,#extra .no").forEach(b=>b.textContent="");
+ document.querySelectorAll("#tasks .task").forEach(el=>{
+  const c=el.querySelector("input");
+  if(c&&c.checked)planned.push({el,nm:el.querySelector("span").textContent,res:el.querySelector("textarea").value,s:+el.dataset.stt||0});
+ });
+ document.querySelectorAll("#extra .task").forEach(el=>{
+  const nm=el.querySelector("input").value.trim();
+  if(!nm)return;
+  const res=el.querySelector("textarea").value||"Đã thực hiện.";
+  const stt=+el.dataset.stt||0;
+  if(stt)planned.push({el,nm,res,s:stt});
+  else others.push({el,nm,res});
+ });
+ planned.sort((a,b)=>a.s-b.s);
+ const fmtRes=res=>res.split("\n").filter(x=>x.trim()).map(x=>x.trim().startsWith("•")?"   "+x.trim():"- "+x.trim()).join("\n");
+ let out="Báo cáo công việc ca "+ca+" ngày "+d+"/"+m+"/"+y+" gồm "+$("staff").value+".\n";
+ planned.forEach(t=>{
+  t.el.querySelector(".no").textContent=t.s+".";
+  out+="Mục "+t.s+": "+t.nm+"\n"+fmtRes(t.res)+"\n";
+ });
+ if(others.length){
+  out+="Các công việc khác của ca "+ca+":\n";
+  others.forEach((t,i)=>{
+   const n=i+1;
+   t.el.querySelector(".no").textContent=n+".";
+   const title=t.nm.replace(/:+$/,"");
+   out+=n+". "+title+":\n"+fmtRes(t.res)+"\n";
+  });
+ }
+ $("out").textContent=out;
+ $("cnt").textContent=(planned.length+others.length)+" mục";
+ fitAll();
+}
+function twice(id,prep,run){const b=$(id),orig=b.textContent;let t=null;
+ b.onclick=()=>{if(t){clearTimeout(t);t=null;b.textContent=orig;run();return}
+  const q=prep();if(!q)return;b.textContent=q;t=setTimeout(()=>{t=null;b.textContent=orig},6000)}}
+const ymN=()=>$("date").value.slice(0,7),mlb=k=>k.slice(5)+"/"+k.slice(0,4);
+const oldList=()=>{const ym=ymN(),o=Object.keys(lib).filter(k=>k<ym);if(!noB&&"2026-11"<ym)o.push("2026-11");return o.sort()};
+twice("oldDel",()=>{const o=oldList();if(!o.length){$("planinfo").textContent="Không có kế hoạch cũ nào để xóa (chỉ xóa các tháng trước tháng "+mlb(ymN())+"). Muốn xóa cả tháng này thì dùng mục Xem / sửa kế hoạch.";return null}return "Bấm lại để xóa: "+o.map(mlb).join(", ")},()=>{const ym=ymN();Object.keys(lib).filter(k=>k<ym).forEach(k=>delete lib[k]);if(!noB&&"2026-11"<ym){noB=true;ls.s("noB",true)}ls.s("plans",lib);render();pushSync()});
+twice("pvdel",()=>{const ym=ymN();if(!lib[ym]&&!(ym==="2026-11"&&!noB)){$("planinfo").textContent="Tháng "+mlb(ym)+" chưa có kế hoạch để xóa.";return null}return "Bấm lại để xóa kế hoạch tháng "+mlb(ym)},()=>{const ym=ymN();delete lib[ym];if(ym==="2026-11"){noB=true;ls.s("noB",true)}ls.s("plans",lib);render();pushSync()});
+$("aicheck").onclick=async()=>{if(!SAMPLE)return;
+ $("aimsg").textContent="AI đang đọc phần kết quả...";$("aiout").textContent="";$("aicheck").disabled=true;
+ try{const r=await SAMPLE("Bạn là người biên tập báo cáo vận hành nhà máy điện mặt trời Thuận Nam 12 (tiếng Việt). Chỉ nhận xét NỘI DUNG KẾT QUẢ của từng mục (các dòng bắt đầu bằng dấu '-'). Tuyệt đối KHÔNG nhận xét việc báo cáo có đủ hay thiếu hạng mục so với kế hoạch, không bàn về thứ tự hay tên hạng mục.\nBáo cáo O&M:\n"+$("out").textContent+"\nBáo cáo BLĐ:\n"+$("out2").textContent+"\nVới mỗi mục có kết quả chưa tốt, viết theo mẫu:\nMục <số>: <nhận xét ngắn: sai chính tả, thuật ngữ, dấu câu, ý còn chung chung, số liệu còn trống hoặc bất thường, mâu thuẫn>\n→ Gợi ý viết lại: <các dòng kết quả đã viết lại, văn phong kỹ thuật vận hành rõ ràng, ngắn gọn, mỗi ý một dòng bắt đầu bằng '- '>\nQuy tắc: giữ nguyên mọi số liệu và sự việc, không bịa thêm số đo hay tình trạng chưa có; chỉ viết lại khi thực sự hay hơn; mục nào đã tốt thì bỏ qua. Nếu tất cả đều tốt chỉ trả lời: 'Phần kết quả đã rõ ràng, không cần chỉnh.'",{onText:({text})=>{$("aiout").textContent=text},cache:false});
+  $("aiout").textContent=r.text;$("aimsg").textContent=""}catch(e){aiErr(e)}$("aicheck").disabled=false};
+function flash(t){$("msg").textContent=t;const mb=document.querySelector(".mbar .b1");if(mb){const o=mb.textContent;mb.textContent="✓ "+t;setTimeout(()=>mb.textContent=o,2000)}setTimeout(()=>$("msg").textContent="",2500)}
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("out").textContent);flash("Đã sao chép O&M")}catch(e){const r=document.createRange();r.selectNode($("out"));getSelection().removeAllRanges();getSelection().addRange(r);flash("Hãy nhấn Sao chép")}};
+$("addx").onclick=addExtra;$("date").onchange=render;$("ca").onchange=render;$("staff").oninput=gen;
+twice("reset",()=>"Bấm lại để xóa TẤT CẢ kế hoạch",()=>{lib={};noB=true;ls.s("plans",null);ls.s("noB",true);render();pushSync()});
+
+let deferredPrompt = null;
+
+(function setupPWA(){
+  try {
+    const cv = document.createElement("canvas");
+    cv.width = 192; cv.height = 192;
+    const ctx = cv.getContext("2d");
+    const grd = ctx.createLinearGradient(0, 0, 192, 192);
+    grd.addColorStop(0, "#f59e0b");
+    grd.addColorStop(1, "#1a6fd4");
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(0, 0, 192, 192, 38) : ctx.fillRect(0, 0, 192, 192);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 76px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("☀️", 96, 76);
+    ctx.font = "bold 30px sans-serif";
+    ctx.fillText("TN12", 96, 145);
+    const iconUrl = cv.toDataURL("image/png");
+
+    const appleIcon = document.createElement("link");
+    appleIcon.rel = "apple-touch-icon";
+    appleIcon.dataset.dyn = "1";
+    appleIcon.href = iconUrl;
+    document.head.appendChild(appleIcon);
+
+    const manifest = {
+      name: "Báo cáo ca O&M – Thuận Nam 12",
+      short_name: "Báo cáo TN12",
+      start_url: location.href,
+      display: "standalone",
+      background_color: "#f6f7f9",
+      theme_color: "#1a6fd4",
+      icons: [{ src: iconUrl, sizes: "192x192", type: "image/png" }]
+    };
+    const mLink = document.createElement("link");
+    mLink.rel = "manifest";
+    mLink.dataset.dyn = "1";
+    mLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
+    document.head.appendChild(mLink);
+
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  } catch (e) {}
+})();
+
+if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) {
+  $("btnApp").style.display = "none";
+}
+
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  $("btnPwaInstall").style.display = "block";
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredPrompt = null;
+  $("btnApp").style.display = "none";
+  $("installModal").classList.remove("open");
+});
+
+function openInstallModal() {
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPhone|iPad|iPod/i.test(ua);
+  const isAndroid = /Android/i.test(ua);
+  let html = "";
+  if (deferredPrompt) {
+    html = "<b>Thiết bị hỗ trợ cài trực tiếp:</b><br>Bấm nút <b>Cài đặt ứng dụng ngay (1 chạm)</b> bên dưới để đưa biểu tượng <b>Báo cáo TN12</b> ra màn hình chính.";
+  } else if (isIOS) {
+    html = "<b>Cách cài lên màn hình chính iPhone (Safari):</b><ol><li>Bấm biểu tượng <b>Chia sẻ</b> (ô vuông có mũi tên hướng lên) ở thanh dưới cùng.</li><li>Cuộn xuống chọn <b>Thêm vào MH chính (Add to Home Screen)</b>.</li><li>Bấm <b>Thêm</b> ở góc trên bên phải.</li></ol>";
+  } else if (isAndroid) {
+    html = "<b>Cách cài lên màn hình chính Android (Chrome):</b><ol><li>Bấm biểu tượng <b>3 chấm (⋮)</b> ở góc trên bên phải trình duyệt.</li><li>Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</li><li>Bấm <b>Cài đặt / Thêm</b> để hoàn tất.</li></ol>";
+  } else {
+    html = "<b>Cách cài trên Máy tính (Chrome / Edge):</b><ol><li>Nhìn góc phải thanh địa chỉ web, bấm biểu tượng <b>Cài đặt (màn hình có mũi tên xuống)</b> nếu đang mở qua link web.</li><li>Hoặc bấm nút <b>Tải file ứng dụng (.html)</b> bên dưới để lưu về máy và mở trực tiếp.</li></ol>";
+  }
+  $("instGuide").innerHTML = html;
+  $("installModal").classList.add("open");
+}
+
+$("btnApp").onclick = openInstallModal;
+$("closeModal").onclick = () => $("installModal").classList.remove("open");
+$("installModal").onclick = e => { if (e.target === $("installModal")) $("installModal").classList.remove("open"); };
+
+$("btnPwaInstall").onclick = async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === "accepted") {
+    deferredPrompt = null;
+    $("btnPwaInstall").style.display = "none";
+    $("installModal").classList.remove("open");
+  }
+};
+
+$("btnDownloadFile").onclick = async () => {
+  try {
+    let htmlText = "";
+    if (location.protocol.startsWith("http")) {
+      const resp = await fetch(location.href);
+      htmlText = await resp.text();
+    } else {
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll('[data-dyn="1"]').forEach(n => n.remove());
+      ["tasks","btasks","extra","bextra","pvb","out","out2","planinfo","wd","cnt","msg","msg2"].forEach(id => {
+        const el = clone.querySelector("#" + id);
+        if (el) el.innerHTML = "";
+      });
+      const st = clone.querySelector("#syncStatus");
+      if (st) st.textContent = "🟡 Đang kết nối...";
+      const md = clone.querySelector("#installModal");
+      if (md) md.classList.remove("open");
+      htmlText = "<!DOCTYPE html>\n" + clone.outerHTML;
+    }
+    const blob = new Blob([htmlText], { type: "text/html;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "BaoCaoCa_ThuanNam12.html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  } catch (e) {
+    alert("Không thể tải tự động trên trình duyệt này. Hãy lưu trang bằng Ctrl+S hoặc chia sẻ file gốc.");
+  }
+};
+
+let isRemote = false;
+let pushTimer = null;
+let lastConnected = null;
+let lastRoomPayloadSig = "";
+let lastChecklistPayloadSig = "";
+
+firebase.initializeApp({
+  apiKey: "AIzaSyDebFKyowwTbAYcBztZ0X9emipT_zV1VP0",
+  authDomain: "baocao-thuannam12.firebaseapp.com",
+  databaseURL: "https://baocao-thuannam12-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "baocao-thuannam12"
+});
+
+const db = firebase.database();
+const roomRef = db.ref("baocao_tn12/hien_tai");
+const checklistRef = db.ref("baocao_tn12/checklist");
+const autoTelemetryRef = db.ref("baocao_tn12/auto_telemetry");
+const taskDefaultsRef = db.ref("baocao_tn12/task_defaults");
+const extraDefaultsRef = db.ref("baocao_tn12/extra_defaults");
+const encodeTaskDefaultKey = k => encodeURIComponent(String(k || "")).replace(/\./g, "%2E");
+
+function applyAutoTelemetry(raw){
+  if(!raw || typeof raw !== "object") return;
+  const thbSt = raw.thb_7 || (raw.thb && raw.thb.stations) || raw.thb || raw.stations || null;
+  if(thbSt && typeof thbSt === "object" && Object.keys(thbSt).length){
+    latestThbStations = thbSt;
+    latestThbText = formatThbLines(thbSt);
+  }
+  const tbaRaw = raw.csv_tba || raw.tba || raw.primary || raw.bays || null;
+  if(tbaRaw){
+    const formatted = extractPrimaryData(tbaRaw);
+    if(formatted) latestPrimaryText = formatted;
+  }
+  if(raw.views && typeof raw.views === "object"){
+    const snippets = Object.values(raw.views).map(v => v && v.snippet ? v.snippet : "").join("\n");
+    const sf231 = {}, sf271 = {}, csv231 = {}, csv271 = {};
+    const m231 = snippets.match(/SF6[^\n]*231[^\n]*A=([0-9.,]+)\s*B=([0-9.,]+)\s*C=([0-9.,]+)/i);
+    if(m231){ sf231.A = m231[1]; sf231.B = m231[2]; sf231.C = m231[3]; }
+    const m271 = snippets.match(/SF6[^\n]*271[^\n]*A=([0-9.,]+)\s*B=([0-9.,]+)\s*C=([0-9.,]+)/i);
+    if(m271){ sf271.A = m271[1]; sf271.B = m271[2]; sf271.C = m271[3]; }
+    const c231 = snippets.match(/(?:CS2T1|CSV\s*231)[^\n]*A=([0-9.,]+)\s*B=([0-9.,]+)\s*C=([0-9.,]+)/i);
+    if(c231){ csv231.A = c231[1]; csv231.B = c231[2]; csv231.C = c231[3]; }
+    const c271 = snippets.match(/(?:CSV\s*271|CS271)[^\n]*A=([0-9.,]+)\s*B=([0-9.,]+)\s*C=([0-9.,]+)/i);
+    if(c271){ csv271.A = c271[1]; csv271.B = c271[2]; csv271.C = c271[3]; }
+    const formatted = extractPrimaryData({ bays: { "231": { sf6: sf231, cs2T1: csv231 }, "271": { sf6: sf271, csv: csv271 } } });
+    if(formatted) latestPrimaryText = formatted;
+  }
+  applyThbToReport();
+}
+
+let latestTelemetryTs = 0;
+autoTelemetryRef.on("value", snap => {
+  const val = snap.val();
+  if (!val) return;
+  const ts = Number(val.ts || 0);
+  if (ts && latestTelemetryTs && ts < latestTelemetryTs) return;
+  if (ts) latestTelemetryTs = ts;
+  applyAutoTelemetry(val);
+});
+
+db.ref(".info/connected").on("value", s => {
+  lastConnected = !!s.val();
+  if (syncErrorActive) return;
+  const st = $("syncStatus");
+  if (st) st.textContent = lastConnected ? "🟢 Đã đồng bộ trực tuyến" : "🔴 Mất kết nối mạng";
+});
+
+function pushSync() {
+  if (isRemote) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => {
+    const tasksState = {};
+    document.querySelectorAll("#tasks .task").forEach(el => {
+      const name = el.querySelector("span").textContent;
+      tasksState[name] = {
+        c: el.querySelector("input").checked,
+        v: el.querySelector("textarea").value
+      };
+    });
+
+    const btasksState = {};
+    document.querySelectorAll("#btasks .task").forEach(el => {
+      const ta = el.querySelector("textarea");
+      const bkey = el.dataset.bkey || ta.value.split("\n")[0].trim().slice(0, 40);
+      btasksState[bkey] = {
+        c: el.querySelector("input").checked,
+        v: ta.value
+      };
+    });
+
+    const extraState = [...document.querySelectorAll("#extra .task")].map(el => ({
+      nm: (el.querySelector(".extra-inp") || el.querySelector("input")).value,
+      res: el.querySelector("textarea").value,
+      stt: el.dataset.stt || ""
+    }));
+
+    const bextraState = [...document.querySelectorAll("#bextra .task")].map(el => ({
+      c: el.querySelector("input").checked,
+      v: el.querySelector("textarea").value
+    }));
+
+    const roomPayload = {
+      date: $("date").value,
+      ca: $("ca").value,
+      staff: $("staff").value,
+      saved: saved,
+      lib: lib,
+      noB: noB,
+      tasksState: tasksState,
+      btasksState: btasksState,
+      extraState: extraState,
+      bextraState: bextraState
+    };
+    const roomSig = JSON.stringify(roomPayload);
+    if (roomSig !== lastRoomPayloadSig) {
+      lastRoomPayloadSig = roomSig;
+      roomRef.set(Object.assign({}, roomPayload, { ts: Date.now() })).then(() => {
+        syncErrorActive = false;
+        if (lastConnected !== null && $("syncStatus")) {
+          $("syncStatus").textContent = lastConnected ? "🟢 Đã đồng bộ trực tuyến" : "🔴 Mất kết nối mạng";
+        }
+      }).catch(() => {
+        syncErrorActive = true;
+        $("syncStatus").textContent = "⚠️ Lỗi quyền ghi Firebase (kiểm tra Rules)";
+      });
+    }
+
+    const chkSig = JSON.stringify(checklistData);
+    if (chkSig !== lastChecklistPayloadSig) {
+      lastChecklistPayloadSig = chkSig;
+      checklistRef.set(checklistData).catch(() => {});
+    }
+  }, 350);
+}
+
+extraDefaultsRef.on("value", snap => {
+  const remote = snap.val();
+  if (!remote || typeof remote !== "object") return;
+  const ca = $("ca").value;
+  const rec = remote["ca_" + ca];
+  if (!rec || !Array.isArray(rec.items) || !rec.items.length) return;
+  ls.s("extra_defaults_" + ca, rec.items);
+  const current = readExtraList();
+  const active = document.activeElement;
+  const isTypingExtra = active && $("extra") && $("extra").contains(active);
+  if (!current.length && !isTypingExtra) {
+    isRemote = true;
+    try {
+      $("extra").innerHTML = "";
+      rec.items.forEach(x => {
+        addExtra();
+        const el = $("extra").lastChild;
+        if (x.stt) el.dataset.stt = x.stt;
+        el.querySelector(".extra-inp").value = x.nm || "";
+        el.querySelector("textarea").value = x.res || "";
+      });
+      gen();
+    } finally {
+      isRemote = false;
+    }
+  }
+});
+
+taskDefaultsRef.on("value", snap => {
+  const remote = snap.val();
+  if (!remote || typeof remote !== "object") return;
+  let changed = false;
+  const nextSaved = Object.assign({}, ls.g("kq") || {}, saved);
+  Object.values(remote).forEach(entry => {
+    if (!entry || typeof entry.key !== "string" || typeof entry.text !== "string") return;
+    const isPrimaryOld = /thiết bị nhất thứ/i.test(entry.key) && !/quét nhiệt/i.test(entry.key) && /MC\s*231\s*\(A=7,3|MC\s*271\s*\(A=7,3/i.test(entry.text);
+    const cleanedText = /^Kiểm tra trạm hợp bộ\|2$/i.test(entry.key) ? entry.text.replace(/\n?Nhiệt độ[\s\S]*$/i, "").trim() : entry.text;
+    if (!isPrimaryOld && nextSaved[entry.key] !== cleanedText) {
+      nextSaved[entry.key] = cleanedText;
+      changed = true;
+    }
+  });
+  if (changed) {
+    saved = nextSaved;
+    ls.s("kq", saved);
+    const active = document.activeElement;
+    const isTyping = active && (active.tagName === "TEXTAREA" || active.tagName === "INPUT");
+    if (!isTyping) {
+      isRemote = true;
+      try { render(); } finally { isRemote = false; }
+    }
+  }
+});
+
+roomRef.on("value", snap => {
+  const d = snap.val();
+  if (!d) return;
+  syncErrorActive = false;
+  lastRoomPayloadSig = JSON.stringify({
+    date: d.date || "",
+    ca: d.ca || "",
+    staff: d.staff || "",
+    saved: d.saved || {},
+    lib: d.lib || {},
+    noB: !!d.noB,
+    tasksState: d.tasksState || {},
+    btasksState: d.btasksState || {},
+    extraState: d.extraState || [],
+    bextraState: d.bextraState || []
+  });
+  isRemote = true;
+
+  let needRender = false;
+  const caSync = d.ca || $("ca").value;
+  if (d.saved && typeof d.saved === "object") {
+    const mergedSaved = Object.assign({}, ls.g("kq") || {}, saved, d.saved);
+    if (JSON.stringify(mergedSaved) !== JSON.stringify(saved)) {
+      saved = mergedSaved;
+      if (latestThbText && caSync === "1") {
+        saved["Kiểm tra trạm hợp bộ|" + caSync] = latestThbText;
+      }
+      ls.s("kq", saved);
+    }
+  }
+  if (d.lib && JSON.stringify(d.lib) !== JSON.stringify(lib)) { lib = d.lib; ls.s("plans", lib); needRender = true; }
+  if (typeof d.noB === "boolean" && d.noB !== noB) { noB = d.noB; ls.s("noB", noB); needRender = true; }
+  if (d.date && $("date").value !== d.date) { $("date").value = d.date; needRender = true; }
+  if (d.ca && $("ca").value !== d.ca) { $("ca").value = d.ca; needRender = true; }
+  if (d.staff !== undefined && document.activeElement !== $("staff")) $("staff").value = d.staff;
+
+  if (needRender) render();
+
+  if (d.tasksState) {
+    let savedChanged = false;
+    document.querySelectorAll("#tasks .task").forEach(el => {
+      const name = el.querySelector("span").textContent;
+      const item = d.tasksState[name];
+      if (!item) return;
+      const cb = el.querySelector("input"), ta = el.querySelector("textarea");
+      if (cb.checked !== item.c) cb.checked = item.c;
+      const nextVal = (/trạm hợp bộ/i.test(name) && latestThbText && caSync === "1") ? latestThbText : item.v;
+      if (document.activeElement !== ta && ta.value !== nextVal) ta.value = nextVal;
+      const k = name + "|" + caSync;
+      if (typeof item.v === "string" && saved[k] !== item.v && !(/thiết bị nhất thứ/i.test(name) && !/quét nhiệt/i.test(name) && /MC\s*231\s*\(A=7,3|MC\s*271\s*\(A=7,3/i.test(item.v))) {
+        saved[k] = item.v;
+        savedChanged = true;
+      }
+    });
+    if (savedChanged) ls.s("kq", saved);
+  }
+
+  if (d.btasksState) {
+    document.querySelectorAll("#btasks .task").forEach(el => {
+      const ta = el.querySelector("textarea");
+      const key = el.dataset.bkey || ta.value.split("\n")[0].trim().slice(0, 40);
+      const item = d.btasksState[key];
+      if (!item) return;
+      const cb = el.querySelector("input");
+      if (cb.checked !== item.c) cb.checked = item.c;
+      if (document.activeElement !== ta && ta.value !== item.v) ta.value = item.v;
+    });
+  }
+
+  if (d.extraState && !$("extra").contains(document.activeElement)) {
+    $("extra").innerHTML = "";
+    d.extraState.forEach(x => {
+      addExtra();
+      const el = $("extra").lastChild;
+      if (x.stt) el.dataset.stt = x.stt;
+      el.querySelector("input").value = x.nm || "";
+      el.querySelector("textarea").value = x.res || "";
+    });
+  }
+
+  if (d.bextraState && !$("bextra").contains(document.activeElement)) {
+    $("bextra").innerHTML = "";
+    d.bextraState.forEach(x => {
+      $("addb").click();
+      const el = $("bextra").lastChild;
+      el.querySelector("input").checked = x.c;
+      el.querySelector("textarea").value = x.v || "";
+    });
+  }
+
+  applyThbToReport();
+  gen();
+  queueMicrotask(() => { isRemote = false; });
+}, () => {
+  syncErrorActive = true;
+  $("syncStatus").textContent = "⚠️ Bị chặn đọc dữ liệu (kiểm tra tab Rules)";
+});
+
+checklistRef.on("value", snap => {
+  const val = snap.val();
+  if (!val) return;
+  if (editingChecklistId) return;
+  isRemote = true;
+  const norm = {};
+  SHEET_META.forEach(m => {
+    const arr = Array.isArray(val[m.key]) ? val[m.key] : Object.values(val[m.key] || {});
+    norm[m.key] = arr;
+  });
+  checklistData = norm;
+  lastChecklistPayloadSig = JSON.stringify(checklistData);
+  ls.s("checklist_tn12", checklistData);
+  if ($("sheetChecklist").style.display !== "none") renderChecklist();
+  queueMicrotask(() => { isRemote = false; });
+});
+
+document.addEventListener("input", e => {
+  if (!$("sheetChecklist").contains(e.target)) pushSync();
+});
+document.addEventListener("change", e => {
+  if (!$("sheetChecklist").contains(e.target)) pushSync();
+});
+document.addEventListener("click", e => {
+  if (e.target.matches("button.sv, button.rm, #addx, #addb") && !$("sheetChecklist").contains(e.target)) {
+    setTimeout(pushSync, 100);
+  }
+});
+
+render();
+</script></main></body></html>
