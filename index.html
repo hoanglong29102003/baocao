@@ -697,9 +697,15 @@ function readExtraList(){
 function saveExtraDefaultsToFirebase(reason){
   const ca = $("ca").value;
   const items = readExtraList();
-  const payload = { ca, items, updatedAt: Date.now() };
+  const nowTs = Date.now();
+  lastExtraDefaultTs[ca] = nowTs;
+  const payload = { ca, items, updatedAt: nowTs };
   ls.s("extra_defaults_" + ca, items);
-  return extraDefaultsRef.child("ca_" + ca).set(payload).then(() => {
+  lastRoomPayloadSig = "";
+  return Promise.all([
+    extraDefaultsRef.child("ca_" + ca).set(payload),
+    roomRef.child("extraState").set(items)
+  ]).then(() => {
     flash(reason || "Đã lưu việc phát sinh (đồng bộ mọi máy)");
     pushSync();
   }).catch(() => {
@@ -1176,17 +1182,22 @@ function pushSync() {
   }, 350);
 }
 
+let lastExtraDefaultTs = { "1": 0, "2": 0, "3": 0 };
 extraDefaultsRef.on("value", snap => {
   const remote = snap.val();
   if (!remote || typeof remote !== "object") return;
   const ca = $("ca").value;
   const rec = remote["ca_" + ca];
-  if (!rec || !Array.isArray(rec.items) || !rec.items.length) return;
+  if (!rec || !Array.isArray(rec.items)) return;
+  const ts = Number(rec.updatedAt || 0);
   ls.s("extra_defaults_" + ca, rec.items);
   const current = readExtraList();
+  const nextSig = JSON.stringify(rec.items.map(x => ({ nm: (x.nm||"").trim(), res: x.res||"", stt: x.stt||"" })));
+  const curSig = JSON.stringify(current.map(x => ({ nm: (x.nm||"").trim(), res: x.res||"", stt: x.stt||"" })));
   const active = document.activeElement;
   const isTypingExtra = active && $("extra") && $("extra").contains(active);
-  if (!current.length && !isTypingExtra) {
+  if (nextSig !== curSig && !isTypingExtra && (ts >= (lastExtraDefaultTs[ca] || 0) || !current.length)) {
+    lastExtraDefaultTs[ca] = ts;
     isRemote = true;
     try {
       $("extra").innerHTML = "";
@@ -1299,15 +1310,19 @@ roomRef.on("value", snap => {
     });
   }
 
-  if (d.extraState && !$("extra").contains(document.activeElement)) {
-    $("extra").innerHTML = "";
-    d.extraState.forEach(x => {
-      addExtra();
-      const el = $("extra").lastChild;
-      if (x.stt) el.dataset.stt = x.stt;
-      el.querySelector("input").value = x.nm || "";
-      el.querySelector("textarea").value = x.res || "";
-    });
+  if (Array.isArray(d.extraState) && !$("extra").contains(document.activeElement)) {
+    const curExtra = readExtraList();
+    const nextExtra = d.extraState.map(x => ({ nm: (x.nm||"").trim(), res: x.res||"", stt: x.stt||"" })).filter(x => x.nm || x.res);
+    if (JSON.stringify(curExtra) !== JSON.stringify(nextExtra)) {
+      $("extra").innerHTML = "";
+      d.extraState.forEach(x => {
+        addExtra();
+        const el = $("extra").lastChild;
+        if (x.stt) el.dataset.stt = x.stt;
+        el.querySelector(".extra-inp").value = x.nm || "";
+        el.querySelector("textarea").value = x.res || "";
+      });
+    }
   }
 
   if (d.bextraState && !$("bextra").contains(document.activeElement)) {
